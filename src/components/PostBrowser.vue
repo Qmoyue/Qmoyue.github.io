@@ -60,11 +60,16 @@ function shortcut(event: KeyboardEvent) {
   search.value?.focus()
 }
 
+function exitResults(event: KeyboardEvent) {
+  if (event.isComposing || !query.value) return
+  event.preventDefault()
+  clearSearch()
+}
+
 function navigate(event: KeyboardEvent) {
   if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
   if (event.key === 'ArrowDown') list.value?.first()?.focus()
   else if (event.key === 'Enter') list.value?.first()?.click()
-  else if (event.key === 'Escape') clearSearch()
   else return
   event.preventDefault()
 }
@@ -84,10 +89,10 @@ onUnmounted(() => document.removeEventListener('keydown', shortcut))
 </script>
 
 <template>
-  <div class="archive">
+  <div class="archive" @keydown.esc="exitResults">
     <div class="side">
       <div class="heading"><slot /></div>
-      <PostCategories :items="categories" :ready="ready" :selected="searching ? '' : category"
+      <PostCategories :items="categories" :ready="ready" :searching="searching" :selected="searching ? '' : category"
         @select="choose" @enter-list="list?.first()?.focus()" />
     </div>
     <div class="bar">
@@ -95,7 +100,7 @@ onUnmounted(() => document.removeEventListener('keydown', shortcut))
         <svg viewBox="0 0 30 22" aria-hidden="true" fill="currentColor">
           <path d="M0 9h3v5H0zM6 4h3v14H6zM12 0h3v22H12zM18 6h3v10h-3zM24 3h3v16h-3z" />
         </svg>
-        {{ searching ? '搜索结果' : category || '全部文章' }}
+        <span>{{ searching ? '搜索结果' : category || '全部文章' }}</span>
         <small>{{ results.length }} 篇</small>
       </h2>
       <div class="search requires-js" role="search">
@@ -216,21 +221,28 @@ kbd { color: var(--muted); font: 1rem var(--mono); }
 .empty { padding: 2.5rem 0; color: var(--muted); text-align: center; }
 @media (width < 56rem) {
   .archive {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, min(41%, 15rem)) minmax(0, 1fr);
     grid-template-rows: auto;
-    margin-top: clamp(1rem, 3.6svh, 2rem);
+    column-gap: 5%;
+    margin-top: clamp(.75rem, 1.5svh, 1.3rem);
     align-items: center;
   }
   .side, .bar { display: contents; }
-  .heading { width: min(100%, 15rem); margin-bottom: .76rem; }
+  .heading { grid-area: 1/1; width: min(68%, 100% - 2.9rem); }
   .search { grid-area: 1/2; width: min(100%, 20rem); justify-self: end; }
-  h2, .tracks { grid-column: 1/-1; }
-  h2 { padding: .9rem .25rem; font-size: 1rem; border-bottom: 1px solid var(--rule); }
-  small { margin-left: auto; font-size: .79rem; }
+  h2 { grid-area: 1/1; justify-self: end; letter-spacing: normal; }
+  h2 svg { display: none; }
+  h2 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  small { margin: 0; font-size: .79rem; }
+  .tracks { grid-column: 1/-1; }
 }
 @media (max-width: 31rem) {
-  .archive { grid-template-columns: 39% minmax(0,1fr); column-gap: 6%; }
   .search { gap: .5rem; }
+}
+@media (max-width: 31rem), (hover: none) {
   kbd { display: none; }
+}
+@media (width < 56rem) and (max-height: 32rem) and (orientation: landscape) {
+  .archive { margin-top: .35rem; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); }
 }
 </style>

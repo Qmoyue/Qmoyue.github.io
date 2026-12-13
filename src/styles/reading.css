@@ -5,6 +5,8 @@
 }
 
 .byline { min-height: 2.75rem; }
+.reader-tools { display: contents; }
+.byline a, .reading footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 @media (width >= 55rem) {
   .reader.with-outline {
     display: grid;
@@ -12,11 +14,24 @@
     grid-template-columns: minmax(13rem, 1fr) minmax(0, 47rem) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
-  .with-outline > :is(.byline, .reading) { grid-column: 2; }
+  .with-outline :is(.byline, .reading) { grid-column: 2; }
 }
 @media (width < 55rem) {
+  .reader-tools { display: block; position: relative; }
   .reader.with-outline .byline { padding-right: 5.25rem; gap: clamp(.6rem, 3vw, 1.2rem); }
   .reader .byline { font-size: .8rem; }
+  /* 保留文档流高度。页眉收起时，返回和目录占用原来的导航区。 */
+  @media (scripting: enabled) {
+    html:has(.reader.with-outline) { scroll-padding-top: var(--reading-bar); }
+  }
+  [data-reading] .reader-tools { z-index: 4; pointer-events: none; }
+  [data-reading] .reader-tools :is(summary, nav, a) { pointer-events: auto; }
+  [data-reading] .byline a {
+    position: fixed;
+    left: var(--gutter);
+    top: calc((var(--reading-bar) - 2.75rem) / 2);
+  }
+  [data-reading] .byline :is(span,time) { visibility: hidden; }
 }
 .reading {
   min-width: 0;
@@ -46,11 +61,9 @@
   .with-outline .byline a {
     grid-column: 1 / -1;
     justify-self: start;
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
   }
   .with-outline .byline time { grid-column: 2; }
+  [data-reading] .with-outline .byline::before { content: ''; grid-column: 1 / -1; height: 2.75rem; }
 }
 
 :is(.byline, .reading footer) a {
@@ -82,7 +95,7 @@
 }
 
 .reading h2 {
-  margin-top: 2.4em;
+  margin-block: 2.4em .42em;
   font-size: 1.55em;
   padding-inline-start: 0.7em;
   position: relative;
@@ -99,8 +112,43 @@
   transform: skewX(-15deg);
 }
 
-.reading h3 { margin-top: 2em; }
+/* 只合并开头紧邻且完全同名的两级标题。保留旧的小节 id 和目录落点。 */
+.reading.same-title { position: relative; }
+.reading.same-title > h1:first-child + h2 {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  padding: 0;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+@media (width < 40rem) {
+  .reading h2 { font-size: 1.4em; }
+  .reading h1 { margin-bottom: 1.1em; }
+  .reading h1 + h2 { margin-top: 1.55em; }
+}
+
+.reading h3 { margin-block: 2em .3em; }
 .reading a { color: var(--accent-text); text-underline-offset: 0.2em; }
+.reading :is(h2,h3):has(.section-link) { position: relative; padding-right: 2.75rem; }
+.reading .section-link {
+  position: absolute;
+  right: 0;
+  top: calc(.675em - 1.375rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--muted);
+  outline-offset: -3px;
+}
+.section-link svg { width: 1.1rem; }
+.section-link:is(:focus-visible, :active, :hover) svg { color: var(--accent-text); }
+@media (hover: hover) and (pointer: fine) {
+  .reading :is(h2,h3):not(:hover, :focus-within) .section-link { opacity: 0; }
+}
 .byline a:hover, .reading a:hover { text-decoration: underline; }
 .reading img { max-width: 100%; height: auto; }
 .reading :is(ul, ol) { padding-inline-start: 1.5em; }
@@ -126,6 +174,31 @@
   border: 1px solid var(--rule);
   line-height: 1.6;
   tab-size: 4;
+}
+
+.code-frame { position: relative; margin-block: 1.5em; }
+.code-frame pre { margin: 0; }
+.code-frame button {
+  position: absolute;
+  top: -1.47rem;
+  right: .4rem;
+  min-width: 3.25rem;
+  min-height: 2.75rem;
+  padding-inline: .5rem;
+  font: 600 .83rem/1.6 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--accent-text);
+  background: linear-gradient(var(--paper),var(--paper)) 50% / 100% 58% no-repeat;
+  outline-offset: -4px;
+}
+.code-frame button::before { content: '↵ '; }
+.code-frame.wrapped pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-frame.more::after {
+  content: '';
+  position: absolute;
+  inset: 1rem 1px 1px auto;
+  width: 1.6rem;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--paper));
 }
 
 [data-theme="dark"] .reading .astro-code,

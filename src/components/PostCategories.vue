@@ -1,55 +1,127 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { wheelInput } from '../lib/wheelInput'
 
-const { items, selected, ready } = defineProps<{
+const { items, selected, ready, searching } = defineProps<{
   items: { name: string; count: number }[]
   selected: string
   ready: boolean
+  searching: boolean
 }>()
 const emit = defineEmits<{ select: [category: string]; enterList: [] }>()
 const star = 'M39 7 47 25 72 18 54 36 63 57 41 47 21 65 25 43 4 36 29 29Z'
 const across = ref(false)
 const compact = ref(false)
-
-function measure() {
-  across.value = matchMedia('(width < 56rem)').matches
-  compact.value = matchMedia('(width < 28rem), (width >= 56rem) and (height < 39rem)').matches
-}
-onMounted(() => {
-  measure()
-  window.addEventListener('resize', measure)
-})
-onUnmounted(() => window.removeEventListener('resize', measure))
-
+const strip = useTemplateRef('strip')
+const moreLeft = ref(false)
+const moreRight = ref(false)
 const current = computed(() => items.findIndex(item => item.name === selected))
 const size = computed(() => Math.min(items.length, compact.value ? 3 : 5))
-// 中间跟着滚动，两端停稳。序号和顺序始终对应同一分类。
+
+// 桌面纵排随选中项移动，横排让浏览器按栏目实际字宽分配位置。
 const start = computed(() => Math.max(0, Math.min(
   items.length - size.value, current.value - Math.floor(size.value / 2),
 )))
 function position(index: number) {
   const slot = index - start.value
+  if (across.value) return { '--curve': (Math.sin(Math.PI * index / Math.max(1, items.length - 1)) * 16 - 5) + '%' }
   const distance = slot - (size.value - 1) / 2
   return {
     '--slot': slot, '--bend': Math.min(12, distance * distance * 2.85) + '%',
-    '--curve': (10 - distance * distance * 4.2) + '%',
   }
 }
 
+function edges() {
+  const rail = strip.value
+  if (!rail) return
+  // 选中时的斜切色块可能伸出最后一个标签，不能把这段装饰算成新栏目。
+  const last = rail.lastElementChild as HTMLElement
+  moreLeft.value = across.value && rail.scrollLeft > 1
+  moreRight.value = across.value && last.offsetLeft + last.offsetWidth - rail.clientWidth - rail.scrollLeft > 1
+}
+
+function reveal() {
+  const rail = strip.value
+  const chosen = rail?.querySelector<HTMLElement>('.chosen')
+  if (!rail || !chosen || !across.value) return
+  const left = chosen.offsetLeft
+  const right = left + chosen.offsetWidth
+  // 只移动琴弦条，不改列表的纵向位置。
+  if (left < rail.scrollLeft) rail.scrollLeft = left - 12
+  else if (right > rail.scrollLeft + rail.clientWidth) rail.scrollLeft = right - rail.clientWidth + 12
+  edges()
+}
+
+function measure() {
+  across.value = matchMedia('(width < 56rem)').matches
+  compact.value = !across.value && matchMedia('(height < 39rem)').matches
+  edges()
+  reveal()
+}
+let observer: ResizeObserver
+onMounted(() => {
+  measure()
+  observer = new ResizeObserver(measure)
+  observer.observe(strip.value!)
+  for (const label of strip.value!.children) observer.observe(label)
+  window.addEventListener('resize', measure)
+})
+onUnmounted(() => {
+  observer.disconnect()
+  window.removeEventListener('resize', measure)
+})
+
 const { gestures, suppressDragClick } = wheelInput(direction => {
+  if (searching) return false
   const next = items[current.value + direction]
   if (!next) return false
   emit('select', next.name)
   return true
 }, () => across.value)
+
+// 有溢出时手指自由横滑浏览，点按才选中。全部放得下时短划切换一项。
+const scrollable = computed(() => moreLeft.value || moreRight.value)
+watch([current, across, scrollable], reveal, { flush: 'post' })
+function wheel(event: WheelEvent) {
+  if (searching || (scrollable.value && Math.abs(event.deltaX) > Math.abs(event.deltaY))) return
+  gestures.wheel(event)
+}
+function drag(event: PointerEvent) {
+  if (scrollable.value && event.pointerType !== 'mouse') return
+  gestures.pointermove(event)
+}
+
+function choose(name: string) {
+  if (!ready) return
+  if (name !== selected || searching) emit('select', name)
+  else reveal()
+}
+
+// 快速划动后的第一次点按可能只有 pointerup，没有 click。
+// 拖动由外层捕获，原生滚动会触发 pointercancel，二者都不会在标签上结束。
+let tapped = false
+function tap(event: PointerEvent, name: string) {
+  if (!event.isPrimary || event.pointerType !== 'touch') return
+  tapped = true
+  if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
+  choose(name)
+}
+
+// 选中后列表可能回顶或转轮换位，避免浏览器再向新位置补发一次点击。
+function finishTouch(event: TouchEvent) {
+  if (tapped && event.cancelable) event.preventDefault()
+  tapped = false
+}
 </script>
 
 <template>
   <div class="selector requires-js" role="radiogroup" aria-label="文章分类"
-    :style="{ '--size': size }" v-on="gestures" @click.capture="suppressDragClick"
+    :style="{ '--size': size }" :class="{ moreLeft, moreRight, scrollable }"
+    @wheel="wheel" @pointerdown="gestures.pointerdown" @pointermove="drag"
+    @pointerup="gestures.pointerup" @pointercancel="gestures.pointercancel" @click.capture="suppressDragClick"
+    @touchend="finishTouch"
     @keydown.enter.prevent="emit('enterList')">
-    <i v-if="items.length > size" aria-hidden="true" class="position"
+    <i v-if="!across && items.length > size" aria-hidden="true" class="position"
       :style="{ '--count': items.length, '--current': current }" />
     <svg aria-hidden="true" class="strings" :key="selected" viewBox="0 0 400 400" preserveAspectRatio="none">
       <path class="upright" v-for="n in 6" :key="n" :style="{ '--n': n }"
@@ -57,24 +129,26 @@ const { gestures, suppressDragClick } = wheelInput(direction => {
       <path class="across" v-for="n in 6" :key="'m'+n" :style="{ '--n': n }"
         :d="`M-10 ${210 - n*25} Q89 ${90+n*20} 171 233 T412 ${47+n*33}`" />
     </svg>
-    <label v-for="({ name, count }, i) of items" :key="name" :style="position(i)"
-      :class="{ chosen: selected === name, outside: i < start || i >= start + size }">
-      <input type="radio" name="category" :value="name" :checked="selected === name" :aria-description="`${count} 篇`"
-        :aria-label="name || '全部文章'" :disabled="!ready" @click="emit('select', name)" />
-      <span class="cut" aria-hidden="true">
-        <span class="numeral">
-          <b v-if="i" :data-number="String(i).padStart(2, '0')">{{ String(i).padStart(2, '0') }}</b>
-          <svg v-else viewBox="0 0 80 72" class="star" stroke-linejoin="miter">
-            <path v-if="selected === name" :d="star" stroke="var(--ink)" stroke-width="13" />
-            <path :d="star" />
-            <path d="M40 23 29 40 39 37 34 48 51 30 41 33 46 23Z" stroke="none" fill="var(--paper)" />
-          </svg>
+    <div ref="strip" class="strip" @scroll.passive="edges">
+      <label v-for="({ name, count }, i) of items" :key="name" :style="position(i)" @pointerup="tap($event, name)"
+        :class="{ chosen: selected === name, outside: !across && (i < start || i >= start + size) }">
+        <input type="radio" name="category" :value="name" :checked="selected === name" :aria-description="`${count} 篇`"
+          :aria-label="name || '全部文章'" :disabled="!ready" @click="choose(name)" />
+        <span class="cut" aria-hidden="true">
+          <span class="numeral">
+            <b v-if="i" :data-number="String(i).padStart(2, '0')">{{ String(i).padStart(2, '0') }}</b>
+            <svg v-else viewBox="0 0 80 72" class="star" stroke-linejoin="miter">
+              <path v-if="selected === name" :d="star" stroke="var(--ink)" stroke-width="13" />
+              <path :d="star" />
+              <path d="M40 23 29 40 39 37 34 48 51 30 41 33 46 23Z" stroke="none" fill="var(--paper)" />
+            </svg>
+          </span>
+          <strong v-if="name" :lang="/^[a-z]+$/i.test(name) ? 'en' : 'zh-CN'">{{ name }}</strong>
+          <strong v-else lang="en">All<span> Posts</span></strong>
+          <small>{{ String(count).padStart(2, '0') }}</small>
         </span>
-        <strong v-if="name" :lang="/^[a-z]+$/i.test(name) ? 'en' : 'zh-CN'">{{ name }}</strong>
-        <strong v-else lang="en">All<span> Posts</span></strong>
-        <small>{{ String(count).padStart(2, '0') }}</small>
-      </span>
-    </label>
+      </label>
+    </div>
   </div>
 </template>
 
@@ -90,7 +164,9 @@ const { gestures, suppressDragClick } = wheelInput(direction => {
   overflow-clip-margin: 7rem;
   user-select: none;
 }
+.strip { display: contents; }
 .strings {
+  pointer-events: none;
   position: absolute;
   inset: -9% auto auto -8%;
   width: 120%;
@@ -252,7 +328,8 @@ input:focus-visible + .cut { outline: 2px dashed var(--accent-text); outline-off
 @media (width < 56rem) {
   .selector {
     grid-column: 1/-1;
-    --art: clamp(4.7rem, 20vw, 6.6rem);
+    --art: clamp(2.75rem, 11.3vw, 4.4rem);
+    margin-top: .75rem;
     position: sticky;
     top: calc(var(--header) - var(--art));
     z-index: 2;
@@ -262,38 +339,60 @@ input:focus-visible + .cut { outline: 2px dashed var(--accent-text); outline-off
     touch-action: pan-y pinch-zoom;
     background: var(--paper);
     padding-bottom: .25rem;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1.5px solid var(--ink);
   }
+  .strip {
+    display: flex;
+    position: relative;
+    overflow: clip;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    height: 100%;
+  }
+  .scrollable { touch-action: auto; }
+  .scrollable .strip { overflow-x: auto; }
+  .moreLeft::before, .moreRight::after {
+    position: absolute;
+    bottom: .55rem;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    width: 1.55rem;
+    height: 2.1rem;
+    color: var(--accent-text);
+    background: linear-gradient(90deg,var(--paper) 32%,transparent);
+    font: 700 1.3rem var(--display);
+  }
+  .moreLeft::before { content: '‹'; left: 0; }
+  .moreRight::after { content: '‹'; right: 0; transform: rotate(180deg); }
   .strings {
     width: 100%;
     height: var(--art);
     inset: 0 auto auto 0;
     mask-image: linear-gradient(90deg, transparent, black 14% 85%, transparent);
   }
-  .position {
-    height: 2px;
-    width: calc(100% / var(--count));
-    bottom: 0;
-    left: 0;
-    transform: translateX(calc(var(--current) * 100%));
-  }
   .across { display: block; }
   .upright { display: none; }
   label {
-    transform: translateX(calc(var(--slot) * 100%));
-    width: calc(100% / var(--size));
-    font-size: clamp(.805rem, 3.14cqi, 1.15rem);
+    position: relative;
+    flex: 1 0 auto;
+    min-width: 2.75rem;
+    max-width: 85%;
+    padding-inline: clamp(.38rem, 2.1vw, 1.45rem);
+    font-size: clamp(.8125rem, 3.14cqi, 1.1rem);
     justify-items: center;
-    padding: 0;
+    touch-action: pan-y pinch-zoom;
   }
-  /* 收成窄条时，单选框的中心仍在露出的分类名上。上方的编号也属于 label。 */
+  .scrollable label { touch-action: auto; }
+  label:last-child { overflow: clip; }
   input { top: auto; height: 2.75rem; }
-  .cut { flex-direction: column; min-width: 0; max-width: calc(100% + .7em); }
+  .cut { flex-direction: column; min-width: 0; max-width: 100%; }
   .numeral {
     height: var(--art);
     display: flex;
     align-items: center;
-    font-size: clamp(2.15rem, 11.5cqi, 3.2rem);
+    font-size: clamp(1.8rem,7.4cqi,2.9rem);
     transform: translateY(var(--curve, 4%)) skew(-10deg) rotate(-7deg);
   }
   .chosen .star { width: .87em; height: .78em; }
@@ -308,7 +407,7 @@ input:focus-visible + .cut { outline: 2px dashed var(--accent-text); outline-off
     animation: sweep 210ms ease-out;
   }
   .chosen .numeral {
-    transform: translateY(var(--curve, 4%)) skew(-8deg) rotate(-7deg) scale(1.36);
+    transform: translateY(var(--curve, 4%)) skew(-8deg) rotate(-7deg) scale(1.15);
     animation: pop 225ms cubic-bezier(.2,.8,.2,1);
   }
   strong {
@@ -319,17 +418,17 @@ input:focus-visible + .cut { outline: 2px dashed var(--accent-text); outline-off
     max-width: 100%;
     text-align: center;
     overflow-wrap: anywhere;
-    transform: rotate(-3deg);
+    text-wrap: balance;
     letter-spacing: -.02em;
+    line-height: 1.12;
   }
   strong span, small { display: none; }
   strong:lang(en) { font-size: 1.22em; }
-  strong { text-wrap: balance; }
-  .chosen strong { color: var(--paper); }
+  .chosen strong { color: var(--paper); transform: rotate(-3deg); }
   .chosen strong::before, .chosen strong::after {
     content: '';
     position: absolute;
-    inset: .32rem -.43em;
+    inset: .43rem -.43em;
     transform: skewX(-9deg);
     background: var(--ink);
     z-index: -1;
@@ -341,6 +440,18 @@ input:focus-visible + .cut { outline: 2px dashed var(--accent-text); outline-off
     from { scale: .75; }
     56% { scale: 1.11; }
   }
+}
+@media (max-width: 22rem) {
+  label { padding-inline: .37rem; font-size: .76rem; }
+}
+@media (width < 56rem) and (max-height: 32rem) and (orientation: landscape) {
+  .selector { --art: 0rem; margin-top: .3rem; }
+  .strings { height: 2.9rem; opacity: .54; }
+  label { font-size: clamp(.82rem, 2.42vw, 1rem); padding-inline: .6rem; }
+  .cut { flex-direction: row; gap: .8rem; }
+  .numeral { flex: none; height: 2.5rem; font-size: 1.43rem; }
+  strong { background: var(--paper); box-shadow: 0 0 0 .14em var(--paper); }
+  .chosen strong { background: transparent; box-shadow: none; }
 }
 @media (forced-colors: active) {
   input { opacity: 1; width: 1rem; height: 1rem; }

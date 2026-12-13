@@ -94,6 +94,14 @@ a:focus-visible, ol:not(:has(a:focus-visible)) a:hover {
   & .meta { color: inherit; }
   & .number { background: var(--accent); color: var(--on-accent); }
 }
+@media (hover: none) {
+  ol:not(:has(a:focus-visible)) a:hover:not(:active) {
+    color: inherit;
+    &::before, &::after { transform: scaleX(0); }
+    & .number { background: none; color: var(--muted); }
+    & .meta { color: var(--muted); }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   ol { animation: arrive 165ms ease-out; }
   @keyframes arrive { from { opacity: .7; } }

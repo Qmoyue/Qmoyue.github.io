@@ -7,6 +7,7 @@ const { sections } = Astro.props
 
 <details class="outline">
   <summary>
+    <small aria-hidden="true"><b>01</b> / {String(sections.length).padStart(2,'0')}</small>
     <span>目录</span>
     <i aria-hidden="true"></i>
   </summary>
@@ -30,6 +31,38 @@ const { sections } = Astro.props
       heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
     }))
     const root = document.documentElement
+    const article = outline.closest('article')!
+    const summary = outline.querySelector('summary')!
+    const number = summary.querySelector('b')!
+    const menu = document.querySelector<HTMLButtonElement>('#site-menu')!
+    const header = menu.closest('header')!
+    let threshold = 0
+    let compact = false
+    const menuOpen = () => menu.getAttribute('aria-expanded') === 'true'
+    function closeMenu() { menu.setAttribute('aria-expanded', 'false') }
+    menu.addEventListener('click', event => {
+      outline.open = false
+      menu.setAttribute('aria-expanded', String(!menuOpen()))
+      if (menuOpen() && !event.detail) header.querySelector<HTMLAnchorElement>('nav a')?.focus()
+    })
+    function dismiss(event: Event) {
+      if (wide.matches || !(event.target instanceof Element)) return
+      if (menuOpen() && !header.contains(event.target)) closeMenu()
+      if (outline.open && !outline.contains(event.target)) outline.open = false
+    }
+    document.addEventListener('click', dismiss)
+    document.addEventListener('focusin', dismiss)
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return
+      if (menuOpen()) {
+        closeMenu()
+        menu.focus({ preventScroll: true })
+      } else if (outline.open && (!wide.matches || outline.contains(event.target as Node))) {
+        outline.open = false
+        summary.focus({ preventScroll: true })
+      }
+    })
+
     let line = 0
     let active: HTMLAnchorElement | undefined
 
@@ -44,7 +77,13 @@ const { sections } = Astro.props
 
     // 每次滚动只二分查找分界处的标题。锚点留白仅在布局变化时重新量。
     function follow() {
-      if (!outline.open) return
+      const reading = !wide.matches && scrollY >= threshold
+      if (compact !== reading) {
+        compact = reading
+        root.toggleAttribute('data-reading', compact)
+        closeMenu()
+      }
+      if (wide.matches && !outline.open) return
       let low = 0
       let high = items.length
       while (low < high) {
@@ -53,39 +92,40 @@ const { sections } = Astro.props
         else high = mid
       }
       const atEnd = scrollY > 0 && root.scrollHeight - scrollY - innerHeight < 2
-      const { link } = items[atEnd ? items.length - 1 : Math.max(0, low - 1)]
+      const index = atEnd ? items.length - 1 : Math.max(0, low - 1)
+      const { link } = items[index]
       if (link === active) return
       active?.removeAttribute('aria-current')
       active = link
       link.setAttribute('aria-current', 'location')
-      reveal(link)
+      number.textContent = String(index + 1).padStart(2, '0')
+      if (outline.open) reveal(link)
     }
 
     function measure() {
+      threshold = article.offsetTop - parseFloat(getComputedStyle(document.body).paddingTop)
       line = parseFloat(getComputedStyle(root).scrollPaddingTop)
         + parseFloat(getComputedStyle(items[0].heading).scrollMarginTop) + 2
       follow()
     }
 
     outline.open = wide.matches
-    wide.addEventListener('change', () => { outline.open = wide.matches })
+    wide.addEventListener('change', () => {
+      closeMenu()
+      outline.open = wide.matches
+      measure()
+    })
     outline.addEventListener('toggle', () => {
-      if (outline.open) measure()
-      else {
-        active?.removeAttribute('aria-current')
-        active = undefined
-      }
+      if (!outline.open) return
+      closeMenu()
+      measure()
+      if (active) reveal(active)
     })
 
     // 链接交给浏览器更新 location.hash，保留前进、后退、复制链接和无脚本跳转。
     nav.addEventListener('click', event => {
       if (wide.matches || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
       if (event.target instanceof Element && event.target.closest('a')) outline.open = false
-    })
-    outline.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !outline.open) return
-      outline.open = false
-      outline.querySelector('summary')!.focus()
     })
     document.addEventListener('scroll', follow, { passive: true })
     window.addEventListener('resize', measure)
@@ -111,6 +151,7 @@ const { sections } = Astro.props
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+  small { display: none; }
   summary::-webkit-details-marker { display: none; }
   summary:active, summary:focus-visible { color: var(--accent-text); }
   @media (hover: hover) {
@@ -173,5 +214,45 @@ const { sections } = Astro.props
   }
   @media (width < 55rem) {
     summary { position: absolute; top: 0; right: 0; min-width: 4.25rem; justify-content: end; }
+    :global([data-reading]) summary {
+      position: fixed;
+      top: calc((var(--reading-bar) - 2.75rem) / 2);
+      right: 6.45rem;
+      gap: .52rem;
+    }
+    :global([data-reading]) small {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .25em;
+      font: 700 1rem var(--display);
+      letter-spacing: .025em;
+      color: var(--muted);
+      margin-right: .35rem;
+    }
+    b { font-size: 1.2em; color: var(--accent-text); }
+    @media (scripting: enabled) {
+      nav {
+        position: absolute;
+        z-index: 1;
+        top: 3rem;
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: .55rem .85rem;
+        max-height: min(58dvh, 27rem, 100dvh - var(--header) - 8rem);
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-top: 2px solid var(--accent);
+        box-shadow: 0 1rem 2.75rem rgb(0 0 0 / .18);
+      }
+      :global([data-reading]) nav {
+        position: fixed;
+        top: var(--reading-bar);
+        left: var(--gutter);
+        right: var(--gutter);
+        max-height: min(65dvh, 29rem, 100dvh - var(--reading-bar) - 1rem);
+      }
+      a { min-height: 2.75rem; }
+    }
   }
 </style>

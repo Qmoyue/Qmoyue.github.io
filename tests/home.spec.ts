@@ -121,6 +121,35 @@ test('手机可在减少动效时点选作品，换主题后再次点按恢复�
   await page.close()
 })
 
+test('触屏点项目只预览，重复点按也不会离站，独立的 GitHub 入口打开所选仓库', async ({ origin, browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark',
+  })
+  await page.route('https://github.com/**', route => route.fulfill({ body: 'GitHub', contentType: 'text/html' }))
+  const home = origin + '/#outro'
+  await page.goto(home)
+  const projects = page.getByRole('list', { name: '项目仓库' })
+  const next = projects.getByRole('button', { name: /预览 JYFF Agent/ })
+  const visit = projects.getByRole('link', { name: /JYFF Agent/ })
+  await expect(visit).toBeHidden()
+  await next.tap()
+  await expect(page.locator('.pedal .name')).toHaveText('JYFF Agent')
+  await expect(next).toHaveAttribute('aria-pressed', 'true')
+  await expect(visit).toBeInViewport()
+  await next.tap()
+  await expect(page).toHaveURL(home)
+  await projects.getByRole('button', { name: /预览 JustSimple/ }).tap()
+  await expect(visit).toBeHidden()
+  await next.tap()
+  await page.setViewportSize({ width: 320, height: 740 })
+  for (const name of await projects.locator('strong').all()) {
+    expect(await name.evaluate(el => el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true)
+  }
+  await visit.tap()
+  await expect(page).toHaveURL('https://github.com/JNSEC-OpenSource-Community/jyff-agent')
+  await page.close()
+})
+
 test('矮屏上项目能翻组，旋转后仍选中原来的项目', async ({ origin, page }) => {
   await page.setViewportSize({ width: 360, height: 598 })
   await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -164,4 +164,20 @@ footer {
 }
 @media (width < 25rem) { footer { min-height: 5.2rem; } }
 @media (width < 22rem) { h1 { font-size: 15.8cqi; } }
+/* 横屏时唱片区域会接收竖划换曲，先让当前项、上下邻项和签名都留在屏内。 */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .sleeve { width: min(92%, 45rem); padding: 0; }
+  h1 { font-size: min(8cqi, 13svh); }
+  .stage {
+    --edge: 45cqi;
+    --disc: min(47svh, 34cqi);
+    --step: clamp(3.2rem, 15.4svh, 4rem);
+    height: calc(3 * var(--step));
+    margin: .25rem 0 .4rem;
+  }
+  .orbit { height: calc(3.3 * var(--step)); }
+  .orbit circle { display: none; }
+  footer { min-height: 2.25rem; margin: 0; padding: 0 0 0 50%; align-items: start; }
+  .notes p { font-size: clamp(.82rem, 2.4cqi, 1rem); line-height: 1.4; }
+}
 </style>

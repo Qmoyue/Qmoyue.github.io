@@ -69,7 +69,7 @@ onMounted(() => { ready.value = true })
         </g>
       </svg>
       <div class="legend" aria-live="polite" aria-atomic="true">
-        <b>A{{ selected + 1 }}</b>
+        <b aria-hidden="true">A{{ selected + 1 }}</b>
         <span :key="current.name">{{ current.detail }}</span>
       </div>
     </div>
@@ -109,20 +109,34 @@ onMounted(() => { ready.value = true })
   }
   .legend {
     position: absolute;
-    bottom: 7%;
-    left: 4%;
+    bottom: 4%;
+    left: 1%;
     display: flex;
     align-items: center;
-    transform: rotate(-6deg) skewX(-8deg);
+    transform: rotate(-4deg);
     background: var(--black);
     color: var(--milk);
-    box-shadow: .16em .18em var(--milk);
-    font-size: clamp(.91rem, min(1.35vw, 2.7svh), 1.5rem);
-    font-weight: 600;
-    white-space: nowrap;
+    box-shadow: 0 0 0 .1em var(--milk), .29em .31em 0 var(--accent);
+    font-size: clamp(1rem, min(1.68vw, 3.08svh), 1.85rem);
+    font-weight: 700;
+    letter-spacing: .045em;
+    line-height: 1.4;
+    width: max-content;
+    max-width: 112%;
+    text-wrap: balance;
   }
-  .legend span { padding: .26em .72em; }
-  b { font: italic 700 1.4em/1.2 var(--display); background: var(--milk); color: var(--black); padding: .15em .36em; }
+  .legend span { padding: .32em .86em .32em .68em; }
+  b {
+    display: grid;
+    place-content: center;
+    align-self: stretch;
+    padding: .15em .55em .15em .35em;
+    font: italic 700 1.4em/1.2 var(--display);
+    letter-spacing: 0;
+    background: var(--milk);
+    color: var(--black);
+    clip-path: polygon(0 0,100% 0,84% 100%,0 100%);
+  }
   ol { list-style: none; padding: 0; margin: 0; grid-area: menu; z-index: 1; }
   li { margin-inline: calc(var(--order) * -.25em) calc(var(--order) * .25em); }
   button {
@@ -202,13 +216,13 @@ onMounted(() => { ready.value = true })
     .sleeve { width: min(79%,30svh); padding-block: min(2.9svh,2rem) min(4.4svh,2.8rem); }
     .landscape { inset: 1% -31% auto -12%; }
     .sticker { top: 1%; right: -11%; }
-    .legend { left: 50%; translate: -50%; bottom: 7%; font-size: clamp(.8rem,min(3.65vw,1.9svh),1.08rem); }
+    .legend { left: 50%; translate: -50%; bottom: 5%; max-width: min(81vw,26rem); font-size: clamp(.94rem,min(4.32vw,2.26svh),1.35rem); }
     button { font-size: clamp(1.08rem, 2.9svh,1.56rem); min-height: 2.8rem; }
   }
   @media (max-height:48.5rem) and (orientation:portrait) {
     .mixtape { row-gap: .55rem; }
     .sleeve { width: min(76%,24svh); padding-block: 2svh 3.7svh; }
-    .legend { font-size: clamp(.78rem,3.58vw,.94rem); }
+    .legend { font-size: clamp(.89rem,4.22vw,1.12rem); }
     button { min-height: 2.55rem; font-size: 1.16rem; }
   }
   @media (max-height:42rem) {
@@ -218,7 +232,7 @@ onMounted(() => { ready.value = true })
   @media (max-height:42rem) and (orientation:landscape) {
     .mixtape { grid-template-columns: 49% 1fr; column-gap: 5%; }
     .sleeve { width: min(93%,67svh); padding-block: 12% 5%; }
-    .legend { font-size: clamp(.7rem,1.65vw,.94rem); }
+    .legend { font-size: clamp(.8rem,1.8vw,1rem); max-width: 39vw; }
   }
   @media (max-height:32rem) and (orientation:landscape) {
     .sleeve { width: min(85%,60svh); padding-block: 7% 4%; }

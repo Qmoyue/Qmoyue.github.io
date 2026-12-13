@@ -43,7 +43,7 @@ function move(event: KeyboardEvent) {
 <template>
   <ol class="requires-js" ref="wheel" aria-label="友链" @keydown="move">
     <li v-for="{ friend, index, slot } in tracks" :key="friend.url"
-      :aria-posinset="index+1" :aria-setsize="friends.length"
+      :aria-posinset="index+1" :aria-setsize="friends.length" :class="{ far: Math.abs(slot) > 1 }"
       :style="{ '--slot': slot, '--distance': Math.abs(slot) }">
       <button v-if="slot" type="button" :aria-label="'选择 ' + friend.name" @click="emit('turn', slot)">
         <span class="number" aria-hidden="true">{{ trackNumber(index + 1) }}</span>
@@ -178,5 +178,15 @@ ol a .number { color: var(--on-accent); background: var(--accent); padding-block
     gap: .27em;
   }
   .identity small { letter-spacing: -.02em; }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  .far, .level { display: none; }
+  ol li { font-size: clamp(1.1rem, 3.7cqi, 1.6rem); width: 92%; --inset: 4.8cqi; }
+  ol :is(button, a) {
+    min-height: 2.75rem;
+    padding: .16rem .5em;
+    grid-template-columns: 1.6em minmax(0,1fr);
+  }
+  .identity small { font-size: .81rem; }
 }
 </style>

@@ -21,31 +21,32 @@ import Riverbank from './Riverbank.astro'
 </InterestTape>
 
 <style>
-  .bio { grid-area: bio; position: relative; z-index: 1; }
+  .bio { grid-area: bio; position: relative; z-index: 1; container-type: inline-size; }
   .section-title { font-size: min(10.25vw, 14.5svh, 10rem); white-space: nowrap; }
   p {
     margin-top: clamp(1.4rem, 4svh, 3rem);
-    font-size: clamp(.97rem, min(1.64vw, 3.05svh), 1.62rem);
-    font-weight: 550;
-    line-height: 1.55;
-    letter-spacing: -.018em;
+    font: italic clamp(1.08rem, min(1.97vw, 3.45svh), 2rem)/1.38 Georgia, Cambria, 'Times New Roman', serif;
   }
-  span { display: block; text-wrap: pretty; }
-  .guitar { height: 1em; margin-left: .1em; vertical-align: -.14em; color: var(--accent); }
+  span { display: block; font-size: min(1em, 5.45cqi); text-wrap: pretty; }
+  span + span { padding-left: .92em; font-weight: 700; letter-spacing: -.022em; color: var(--accent-text); }
+  .guitar { height: 1em; margin-left: .1em; vertical-align: -.14em; }
   @media (prefers-reduced-motion: no-preference) {
     :global([data-playing]) .section-title { animation: place var(--beat) var(--attack); }
     :global([data-playing]) .section-title::after { transform-origin: left; animation: underline var(--half) var(--step) var(--attack) backwards; }
-    :global([data-playing]) .guitar { animation: ring var(--beat) var(--step) var(--attack); }
+    :global([data-playing]) span { animation: pickup var(--half) var(--step) var(--attack) backwards; }
+    :global([data-playing]) span + span { animation-delay: var(--half); }
+    :global([data-playing]) .guitar { animation: ring var(--half) var(--half) var(--attack); }
+    @keyframes pickup { from { translate: -.7em 0; } }
     @keyframes ring { from { scale: .6; rotate: 22deg; } 54% { scale: 1.22; rotate: -13deg; } }
     @keyframes place { from { translate: calc(-15% * var(--direction)) calc(4% * var(--direction)); } }
     @keyframes underline { from { scale: 0 1; } }
   }
   @media (max-width:48rem) and (min-height:32.01rem), (max-aspect-ratio:4/5) {
     .section-title { font-size: min(16vw, 9svh, 6.5rem); }
-    p { font-size: clamp(.92rem,min(4.06vw,2.46svh),1.38rem); line-height: 1.48; margin-top: min(2.35svh,1.25rem); }
+    p { font-size: clamp(1rem,min(4.82vw,2.6svh),1.65rem); margin-top: min(2.35svh,1.25rem); }
   }
   @media (max-height:45rem) and (orientation: portrait) {
-    p { font-size: clamp(.9rem,4.05vw, 2.35svh); line-height: 1.32; margin-top: .85rem; }
+    p { font-size: clamp(.96rem,4.8vw,2.6svh); line-height: 1.32; margin-top: .85rem; }
     .section-title { font-size: min(14vw, 8svh); }
   }
   @media (max-height:42rem) {
@@ -55,5 +56,6 @@ import Riverbank from './Riverbank.astro'
   @media (orientation: landscape) and (max-height:32rem) {
     .section-title { font-size: 10.8svh; }
     p { font-size: clamp(.86rem,2.4vw,.94rem); line-height: 1.18; margin-top: .63rem; }
+    span + span { padding-left: .7em; }
   }
 </style>

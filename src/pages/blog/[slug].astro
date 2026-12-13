@@ -2,6 +2,7 @@
 import type { InferGetStaticPropsType } from 'astro'
 import SiteLayout from '../../layouts/SiteLayout.astro'
 import ArticleOutline from '../../components/ArticleOutline.astro'
+import ReadingTools from '../../components/ReadingTools.astro'
 import { getPosts } from '../../lib/posts'
 import '../../styles/reading.css'
 
@@ -19,16 +20,19 @@ const { summary: post, sections, hasTitle, Content } = Astro.props
 
 <SiteLayout title={post.title}>
   <article class:list={['reader', { 'with-outline': sections.length > 0 }]}>
-    <header class="byline">
-      <a href="/blog/" aria-label="返回 Blog">← Blog</a>
-      {post.category && <span>{post.category}</span>}
-      {post.date && <time datetime={post.date}>{post.date}</time>}
-    </header>
-    {sections.length > 0 && <ArticleOutline sections={sections} />}
-    <div class="reading">
+    <div class="reader-tools">
+      <header class="byline">
+        <a href="/blog/" aria-label="返回 Blog">← Blog</a>
+        {post.category && <span>{post.category}</span>}
+        {post.date && <time datetime={post.date}>{post.date}</time>}
+      </header>
+      {sections.length > 0 && <ArticleOutline sections={sections} />}
+    </div>
+    <div class:list={['reading', { 'same-title': sections[0]?.depth === 2 && sections[0].text === post.title }]}>
       {!hasTitle && <h1>{post.title}</h1>}
       <Content />
       <footer><a href="/blog/">← Blog</a></footer>
     </div>
+    <ReadingTools />
   </article>
 </SiteLayout>

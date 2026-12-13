@@ -45,7 +45,10 @@ test('在全部文章和单个分类间切换，跨分类搜索后能回到原�
   await page.keyboard.press('/')
   await search.fill('CVE React')
   await expect(other).toBeVisible()
-  await search.press('Escape')
+  await search.press('ArrowDown')
+  await expect(other).toBeFocused()
+  await other.press('Escape')
+  await expect(search).toBeFocused()
   await expect(category('基础漏洞学习')).toBeChecked()
   await expect(article).toBeVisible()
   await expect(other).toHaveCount(0)
@@ -142,18 +145,121 @@ test('手机目录按需展开，选择小节后收起并露出正文', async ({
   await expect(page.getByRole('heading', { level: 2 }).last()).toBeInViewport()
 })
 
+test('手机读到中段可再开目录，复制小节和折行都不打断当前位置', async ({ origin, browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: (url: string) => { document.body.dataset.copied = url } },
+    })
+  })
+  await page.goto(origin + '/blog/moectf2025-web-writeup/')
+  const summary = page.getByText('目录', { exact: true })
+  const outline = page.getByRole('navigation', { name: '文章目录' })
+  await summary.tap()
+  const sixth = outline.getByRole('link').nth(5)
+  await sixth.tap()
+  await expect(outline).toBeHidden()
+  await expect(summary).toBeInViewport()
+  const target = page.locator('.reading :target')
+  await expect(target).toBeInViewport({ ratio: 1 })
+  const position = await page.evaluate(() => scrollY)
+  await target.getByRole('link', { name: /复制小节链接/ }).tap()
+  await expect(page.getByRole('status')).toHaveText('已复制小节链接')
+  await expect(page.locator('body')).toHaveAttribute('data-copied', page.url())
+  expect(await page.evaluate(() => scrollY)).toBe(position)
+
+  const frame = page.locator('.reading :target ~ .code-frame').first()
+  const wrap = frame.getByRole('button')
+  await expect(wrap).toBeInViewport()
+  await wrap.tap()
+  await expect(wrap).toHaveAttribute('aria-pressed', 'true')
+  expect(await frame.locator('pre').evaluate(pre => pre.scrollWidth <= pre.clientWidth + 1)).toBe(true)
+  await wrap.tap()
+  await expect(wrap).toHaveAttribute('aria-pressed', 'false')
+  await summary.tap()
+  await expect(sixth).toHaveAttribute('aria-current', 'location')
+  await expect(sixth).toBeInViewport()
+  const menu = page.getByRole('button', { name: '站点菜单' })
+  await menu.tap()
+  await expect(outline).toBeHidden()
+  await expect(page.getByRole('navigation', { name: '主导航' })).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  await page.getByRole('link', { name: '返回 Blog' }).tap()
+  await expect(page).toHaveURL(origin + '/blog/')
+  await page.close()
+})
+
+test('手机分类放得下时短划切换，放不下时横滑浏览、点按选中', async ({ origin, browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  })
+  await page.goto(origin + '/blog/')
+  const group = page.getByRole('radiogroup')
+  const categories = group.getByRole('radio')
+  const first = categories.first()
+  const last = categories.last()
+  await expect(first).toBeEnabled()
+  const touch = await page.context().newCDPSession(page)
+  async function swipe(distance: number) {
+    const box = (await group.boundingBox())!
+    const point = (dx: number) => [{ x: box.x + box.width - 30 - dx, y: box.y + box.height - 24 }]
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(0) })
+    for (let i = 1; i <= 6; ++i) {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(distance * i / 6) })
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  // 以后新增栏目可能默认就溢出。当前全放得下时，先验证短划，再模拟更宽的栏目。
+  if (await group.locator('.strip').evaluate(rail => rail.scrollWidth <= rail.clientWidth + 1)) {
+    await swipe(55)
+    await expect(categories.nth(1)).toBeChecked()
+    await first.tap()
+    await expect(first).toBeChecked()
+  }
+  await page.addStyleTag({ content: '.strip label { min-width: 6.5rem !important }' })
+  await expect(group).toHaveClass(/moreRight/)
+  await swipe(240)
+  await expect(group).toHaveClass(/moreLeft/)
+  await expect(first).not.toBeInViewport()
+  await expect(first).toBeChecked()
+  await last.tap()
+  await expect(last).toBeChecked()
+  await expect(last).toBeInViewport({ ratio: 1 })
+  await last.press('ArrowRight')
+  await expect(first).toBeChecked()
+  await expect(first).toBeInViewport({ ratio: 1 })
+  await page.close()
+})
+
+test('大屏手机横放时，竖排分类换位不会误选移到指尖下的下一项', async ({ origin, browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  })
+  await page.goto(origin + '/blog/')
+  const topic = page.getByRole('radio', { name: '基础漏洞学习' })
+  await topic.tap()
+  await expect(page.getByRole('link', { name: /数据库识别/ })).toBeVisible()
+  await page.setViewportSize({ width: 412, height: 915 })
+  await expect(topic).toBeChecked()
+  await expect(topic).toBeInViewport({ ratio: 1 })
+  await page.close()
+})
+
 test('分类转轮可用滚轮到达首屏外的栏目，移到列表后恢复普通滚动', async ({ origin, page }) => {
   await page.setViewportSize({ width: 1024, height: 570 })
   await page.goto(origin + '/blog/')
   const wheel = page.getByRole('radiogroup')
   await expect(page.getByRole('searchbox')).toBeEnabled()
   await wheel.hover()
-  for (const name of ['CTF', '基础漏洞学习', 'CVE分析', 'Daily']) {
+  const categories = await wheel.getByRole('radio').all()
+  for (const category of categories.slice(1)) {
     await page.mouse.wheel(0, 100)
-    await expect(page.getByRole('radio', { name })).toBeChecked()
+    await expect(category).toBeChecked()
   }
-  await expect(page.getByText('还没有文章')).toBeVisible()
-  await page.getByRole('radio', { name: 'Daily' }).press('ArrowRight')
+  await categories.at(-1)!.press('ArrowRight')
   await expect(page.getByRole('radio', { name: '全部文章' })).toBeChecked()
   await page.getByRole('main').getByRole('link').first().hover()
   await page.mouse.wheel(0, 260)

@@ -14,6 +14,7 @@
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --gutter: clamp(1.15rem, 5vw, 5.5rem);
   --header: clamp(4.125rem, 8.8svh, 5.25rem);
+  --reading-bar: 3.5rem;
   scroll-padding-top: var(--header);
   scrollbar-gutter: stable;
   --snap: 165ms cubic-bezier(.18,.83,.23,1);

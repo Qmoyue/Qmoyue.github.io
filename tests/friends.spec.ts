@@ -23,6 +23,21 @@ test('小屏友链环绕切换，签名与访问地址跟随当前朋友', async
   await expect(page.getByText('北美大豆包，超级基米王')).toBeVisible()
 })
 
+test('横屏手机能直接点相邻友链，当前朋友和签名都在屏内', async ({ origin, browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  })
+  await page.goto(origin + '/friends/')
+  const wheel = page.getByRole('list', { name: '友链' })
+  const next = wheel.getByRole('button', { name: '选择 wuye' })
+  await expect(next).toBeInViewport({ ratio: 1 })
+  await next.tap()
+  await expect(wheel.getByRole('link', { name: '访问 wuye' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByText('我能学一辈子网安吗')).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await page.close()
+})
+
 test('友链上短拖不打开外站，重播页眉签名保留当前选择', async ({ origin, page }) => {
   await page.goto(origin + '/friends/')
   await page.getByRole('button', { name: '选择 wuye' }).click()

@@ -143,7 +143,7 @@ defineProps<{ name: string; avatar?: Friend['avatar']; angle: number }>()
   border-radius: 50%;
 }
 @media (width < 44rem) {
-  .lever { display: none; }
+  @media (orientation: portrait), (height > 32rem) { .lever { display: none; } }
   .grooves { border-width: 2px; }
   .vinyl { box-shadow: 0 0 0 1px var(--rule), .48rem .5rem 0 -.24rem var(--accent); }
 }

@@ -33,7 +33,8 @@ async function move(event: KeyboardEvent) {
   event.preventDefault()
   current.value = loop(current.value + step, items.length)
   await nextTick()
-  list.value?.querySelector<HTMLAnchorElement>('[aria-current]')?.focus()
+  const target = event.target instanceof HTMLButtonElement ? 'button' : 'a'
+  list.value?.querySelector<HTMLElement>('.selected ' + target)?.focus()
 }
 </script>
 
@@ -45,20 +46,25 @@ async function move(event: KeyboardEvent) {
       <ProjectPedal v-if="selected" :track="current" :name="selected.name" :language="selected.language" />
     </div>
     <ul ref="list" aria-label="项目仓库" @keydown="move">
-      <li v-for="(project, i) in items" :key="project.repo" :class="{ offpage: Math.floor(i / groupSize) !== group }">
-        <a :href="'https://github.com/' + project.repo" :aria-current="current === i ? 'true' : undefined"
-          @pointermove="e => { if (e.pointerType === 'mouse') current = i }" @focus="current = i">
-          <div class="label">
-            <em>{{ trackNumber(i + 1) }}</em>
-            <strong>{{ project.name }}</strong>
+      <li v-for="(project, i) in items" :key="project.repo"
+        :class="{ offpage: Math.floor(i / groupSize) !== group, selected: current === i }"
+        @pointermove="e => { if (e.pointerType === 'mouse') current = i }" @focusin="current = i">
+        <button class="preview requires-js" type="button" :aria-label="'预览 ' + project.name"
+          :aria-pressed="current === i" @click="current = i"></button>
+        <div class="label">
+          <em>{{ trackNumber(i + 1) }}</em>
+          <strong>{{ project.name }}</strong>
+          <a :href="'https://github.com/' + project.repo" :aria-label="'访问 ' + project.name + ' 的 GitHub 仓库'"
+            :aria-current="current === i ? 'true' : undefined">
             <span class="jack" aria-hidden="true"></span>
-          </div>
-          <p>{{ project.summary }}</p>
-          <div class="info">
-            <span>{{ project.tags.join(' · ') }}</span>
-            <span>{{ project.license }}</span>
-          </div>
-        </a>
+            <span class="visit" aria-hidden="true">GitHub ↗</span>
+          </a>
+        </div>
+        <p>{{ project.summary }}</p>
+        <div class="info">
+          <span>{{ project.tags.join(' · ') }}</span>
+          <span>{{ project.license }}</span>
+        </div>
       </li>
     </ul>
     <footer>
@@ -118,15 +124,14 @@ async function move(event: KeyboardEvent) {
   .section-title { grid-area: title; z-index: 1; font-size: clamp(4.1rem,min(10.45vw,14svh),10rem); }
   .gear { grid-area: box; place-self: center; position: relative; isolation: isolate; width: min(91%,59svh); }
   ul { grid-area: list; min-width: 0; overflow-wrap: anywhere; list-style: none; padding: 0; margin: 0; }
-  li { border-bottom: 1px solid var(--rule); }
-  li a {
-    display: block;
+  li {
+    border-bottom: 1px solid var(--rule);
     position: relative;
     isolation: isolate;
     padding: clamp(.85rem, 2.45svh, 1.85rem) 5%;
     text-decoration: none;
   }
-  li a::before {
+  li::before {
     content: '';
     z-index: -1;
     position: absolute;
@@ -151,19 +156,40 @@ async function move(event: KeyboardEvent) {
     font: 600 clamp(.72rem,1.12vw,1.02rem)/1.4 var(--mono);
     color: var(--muted);
   }
+  .preview, .visit { display: none; }
+  li a { margin-left: auto; display: grid; place-items: center; text-decoration: none; }
+  li a::after, .preview { position: absolute; inset: 0; }
+  li a::after { content: ''; }
   .jack {
-    margin-left: auto;
     width: clamp(1rem,2.2vw,2.2rem);
     aspect-ratio: 1;
     background: radial-gradient(circle, var(--lamp, var(--paper)) 0 24%, currentColor 26% 45%, transparent 47% 55%, currentColor 57%);
     clip-path: polygon(24% 3%,76% 3%,100% 50%,76% 97%,24% 97%,0 50%);
     transition: rotate var(--half) var(--attack);
   }
-  a[aria-current] { color: var(--paper); --lamp: var(--accent); }
-  [aria-current]::before { opacity: 1; transform: skewX(-7deg) rotate(-1deg); }
-  [aria-current] .info, [aria-current] em { color: inherit; }
+  li.selected { color: var(--paper); --lamp: var(--accent); }
+  .selected::before { opacity: 1; transform: skewX(-7deg) rotate(-1deg); }
+  .selected .info, .selected em { color: inherit; }
   [aria-current] .jack { rotate: 60deg; }
-  a:focus-visible { outline-offset: .85rem; }
+  li:has(:focus-visible) { outline: 3px solid var(--accent-text); outline-offset: .45rem; }
+  /* 触屏点卡片只换效果器。独立链接留在已选项目右侧，不占用第二次点按。 */
+  @media (any-pointer: coarse) and (scripting: enabled), (hover: none) and (scripting: enabled) {
+    .preview { display: block; width: 100%; height: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    li a::after { content: none; }
+    li:not(.selected) a { visibility: hidden; }
+    li a { position: relative; min-height: 2.75rem; margin-block: -.55rem; }
+    .visit {
+      display: block;
+      padding: .35em .65em;
+      font: 700 clamp(.9rem, 1.28vw, 1.2rem)/1.2 var(--display);
+      letter-spacing: .04em;
+      color: var(--on-accent);
+      background: var(--accent);
+      transform: skew(-8deg) rotate(-2deg);
+    }
+    li a:active .visit { scale: .95; }
+    .jack { display: none; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     [data-playing] .section-title { animation: title var(--beat) var(--attack); }
     [data-playing] .jack { animation: settle var(--beat) var(--attack); }
@@ -176,25 +202,26 @@ async function move(event: KeyboardEvent) {
     .horizon { inset: 1% -11% auto -43%; }
     .section-title { font-size: min(17vw,9.4svh); }
     .gear { width: min(76%,28svh); }
-    li a { padding-block: min(2svh,1.32rem); }
-    strong { font-size: clamp(2rem,4.65svh,3.65rem); }
+    li { padding-block: min(2svh,1.32rem); }
+    strong { font-size: clamp(1.75rem,min(10vw,4.65svh),3.65rem); }
     .info { font-size: clamp(.72rem, 3.15vw, .94rem); }
     .info, p { margin-top: .38rem; }
   }
   @media (max-height: 48.5rem) and (orientation: portrait) {
     .rack { row-gap: .55rem; }
     .gear { width: min(65%,24svh); }
-    li a { padding-block: .63rem; }
+    li { padding-block: .63rem; }
   }
   @media (max-height: 42rem) {
     .rack { row-gap: .48rem; }
     .section-title { font-size: min(12vw,10.8svh); }
     .info, p { margin-top: .26rem; }
-    li a { padding-block: .68rem; }
+    li { padding-block: .68rem; }
     strong { font-size: min(8vw,6.6svh); }
     p { font-size: .86rem; }
   }
   @media (width < 23rem) {
+    .label { gap: 3%; }
     .rewind { font-size: .86rem; }
     .rewind svg { display: none; }
   }
@@ -205,7 +232,7 @@ async function move(event: KeyboardEvent) {
     .rewind { min-height: 2rem; }
     .section-title { font-size: 12svh; }
     .gear { width: 56svh; }
-    li a { padding-block: .45rem; }
+    li { padding-block: .45rem; }
     .info { font-size: .67rem; }
     p { font-size: .8rem; }
     strong { font-size: 7.5svh; }
