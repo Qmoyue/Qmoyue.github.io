@@ -71,7 +71,8 @@ const envelope = Array.from({ length: 80 }, (_, i) => {
       z-index: 3;
       pointer-events: none;
       transform: translate(calc(105% * var(--direction)), calc(-53% * var(--direction)));
-      animation: pass var(--half) cubic-bezier(.46,.05,.4,1);
+      /* 先亮出完整页码。backwards 让起始帧在这 55ms 内就可见。 */
+      animation: pass var(--half) calc(var(--step) / 2) cubic-bezier(.55,0,.42,1) backwards;
     }
     /* 色块、网点和章节号一起移动，裁切交给当前章节。 */
     .wipe svg { position: absolute; inset: 3% -3%; width: 106%; height: 94%; }
