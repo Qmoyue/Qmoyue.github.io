@@ -143,15 +143,14 @@ const { chapters } = Astro.props
     font: 700 .82rem/1.3 var(--display), sans-serif;
     letter-spacing: .06em;
     background: var(--paper);
-    color: var(--muted);
-  }
-  .paging:not([hidden]) { display: flex; }
-  .paging svg { width: 1.1rem; color: var(--accent); transition: transform var(--snap); }
-  .paging[aria-pressed="false"] svg { transform: rotate(90deg); }
-  .chapters:has(:is([href="#verse"],[href="#chorus"])[aria-current]) + .paging, .paging:is(:hover,:focus-visible) {
     color: var(--ink);
   }
-  .paging:hover svg { translate: 0 -2px; }
+  .paging:not([hidden]) { display: flex; }
+  .paging svg { width: 1.1rem; color: var(--accent); transition: transform var(--snap), translate var(--snap); }
+  .paging[aria-pressed="false"] svg { transform: rotate(90deg); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .paging:hover svg { translate: 0 -2px; }
+  }
   @media (max-width: 48rem), (max-height: 32rem) and (pointer: coarse) {
     .chapters, .paging:not([hidden]) { display: none; }
   }

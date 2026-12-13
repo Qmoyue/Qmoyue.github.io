@@ -4,7 +4,7 @@ import vue from '@astrojs/vue'
 // 首页、归档和友链共用运行时与输入处理，避免小模块串行加载。
 const codeSplitting = {
   groups: [
-    { name: 'vue', test: /@vue\/|plugin-vue:export-helper/ },
+    { name: 'vue', test: /@vue\/|@astrojs\/vue\/dist\/client\.js|plugin-vue:export-helper/ },
     { name: 'controls', test: /src\/lib\/(menuFocus|track|wheelInput)\.ts$/ },
   ],
 }
@@ -31,7 +31,18 @@ export default defineConfig({
   integrations: [vue({ features: { optionsAPI: false } })],
   prefetch: true,
   vite: {
-    build: { rolldownOptions: { output: { codeSplitting } } },
+    build: {
+      // 签名和目录跨页面复用。只在单页用的小脚本仍由 Astro 决定是否内联。
+      assetsInlineLimit: file => /(?:Autograph|ArticleOutline)\.astro/.test(file) ? false : undefined,
+      rolldownOptions: { output: { codeSplitting } },
+    },
+    // 允许 Vue 渲染入口直接导出运行时，省去一次串行请求。
+    plugins: [{
+      name: 'shared-renderer',
+      apply: 'build',
+      applyToEnvironment: environment => environment.name === 'client',
+      options: options => ({ ...options, preserveEntrySignatures: 'allow-extension' }),
+    }],
   },
   redirects: {
     '/me': '/#verse',

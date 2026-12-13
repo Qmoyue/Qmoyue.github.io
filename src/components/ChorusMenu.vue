@@ -223,6 +223,6 @@ function reset() {
   }
   @media (prefers-reduced-motion:no-preference) {
     [data-playing] ol { animation: deal var(--half) var(--step) var(--attack) backwards; }
-    @keyframes deal { from { translate: -3% 10%; rotate: -2deg; } 70% { translate: .5% -1%; } }
+    @keyframes deal { from { translate: calc(-3% * var(--direction)) calc(8% * var(--direction)); rotate: -2deg; } }
   }
 </style>

@@ -37,20 +37,21 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
   const status = control.querySelector('span')!
   const step = wheelGesture()
   let active = -1
-  let enabled = false
+  let enabled: boolean | undefined
   let preferred = true
   try { preferred = localStorage.getItem('home-scroll') !== 'free' } catch { /* 私密模式 */ }
 
-  function highlight(index: number) {
-    if (index < 0 || active === index) return
+  function highlight(index: number, focus = false) {
     const next = sections[index]
+    if (!next) return
     const previous = sections[active]
+    if (focus || previous?.contains(document.activeElement)) next.focus({ preventScroll: true })
+    if (previous === next) return
     if (previous) {
       previous.removeAttribute('data-playing')
       previous.removeAttribute('data-direction')
       links[active].removeAttribute('aria-current')
       if (enabled) next.dataset.direction = index > active ? 'down' : 'up'
-      if (previous.contains(document.activeElement)) next.focus({ preventScroll: true })
     }
     active = index
     links[index].setAttribute('aria-current', 'location')
@@ -76,15 +77,17 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
     control.hidden = !fits
     const next = fits && preferred
     if (next !== enabled) {
-      if (next) window.addEventListener('wheel', wheel, { passive: false })
-      else window.removeEventListener('wheel', wheel)
       enabled = next
+      if (enabled) window.addEventListener('wheel', wheel, { passive: false })
+      else {
+        window.removeEventListener('wheel', wheel)
+        sections[active]?.removeAttribute('data-direction')
+      }
+      root.toggleAttribute('data-paged', enabled)
+      control.setAttribute('aria-pressed', String(enabled))
+      control.title = enabled ? '切换为连续滚动' : '切换为逐屏浏览'
+      status.textContent = enabled ? '逐屏' : '连续'
     }
-    if (!enabled) sections[active]?.removeAttribute('data-direction')
-    root.toggleAttribute('data-paged', enabled)
-    control.setAttribute('aria-pressed', String(enabled))
-    control.title = enabled ? '切换为连续滚动' : '切换为逐屏浏览'
-    status.textContent = enabled ? '逐屏' : '连续'
     sync()
   }
 
@@ -92,8 +95,7 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
     const target = sections[index]
     if (!target) return
     target.scrollIntoView({ block: 'start', behavior: 'instant' })
-    highlight(index)
-    if (focus) target.focus({ preventScroll: true })
+    highlight(index, focus)
   }
 
   function wheel(event: WheelEvent) {
@@ -128,12 +130,11 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
     if (enabled) go(active)
   })
 
-  // 多页站跟随文档销毁。浏览器从历史缓存恢复整页时，只需重新量一次。
+  // 首次测量也交给 ResizeObserver，避免脚本执行时强制布局。历史缓存恢复时再同步。
   const observer = new ResizeObserver(measure)
   for (const element of [header, ...sections]) observer.observe(element)
   window.addEventListener('resize', measure)
   window.addEventListener('pageshow', event => { if (event.persisted) measure() })
   document.addEventListener('scroll', sync, { passive: true })
   document.addEventListener('keydown', keys)
-  measure()
 }

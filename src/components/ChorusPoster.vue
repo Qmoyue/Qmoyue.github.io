@@ -181,7 +181,7 @@ const anime = computed(() => items.filter(item => item.kind === 'Anime').length)
     @keyframes label { from { translate: -4% 0; } }
     @keyframes land {
       from { translate: calc(-27% * var(--direction)) calc(15% * var(--direction)); rotate: -9deg; }
-      60% { translate: 3% -2%; rotate: 2deg; }
+      60% { translate: 0 0; rotate: 2deg; }
     }
     @keyframes slash { from { translate: -10% 0; } 60% { translate: 2% 0; } }
   }

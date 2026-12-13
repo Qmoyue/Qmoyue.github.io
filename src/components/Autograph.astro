@@ -1,11 +1,9 @@
 ---
-import Signature from '../assets/moyue.svg'
+import signature from '../assets/moyue.svg?raw'
 import { profile } from '../site'
 ---
 
-<button type="button" class="autograph" disabled aria-label={`重播 ${profile.name} 签名动画`}>
-  <Signature />
-</button>
+<button type="button" class="autograph" disabled aria-label={`重播 ${profile.name} 签名动画`} set:html={signature}></button>
 
 <script>
   const button = document.querySelector<HTMLButtonElement>('.autograph')!

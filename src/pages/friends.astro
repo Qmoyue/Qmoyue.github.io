@@ -4,11 +4,14 @@ import SiteLayout from '../layouts/SiteLayout.astro'
 import FriendRecord from '../components/FriendRecord.vue'
 import { friends } from '../site/friends'
 
-// 唱片中央的头像最大约 200px。保留双倍像素，原图只用于构建。
-const links = await Promise.all(friends.map(async ({ avatar, ...friend }) => ({
-  ...friend,
-  avatar: avatar && (await getImage({ src: avatar, width: 416, format: 'avif', quality: 62 })).src,
-})))
+// 浏览器按唱片中心的实际尺寸和屏幕像素密度选择一张，原图只用于构建。
+const links = await Promise.all(friends.map(async ({ avatar, ...friend }) => {
+  if (!avatar) return friend
+  const { src, srcSet } = await getImage({
+    src: avatar, width: 416, widths: [160, 224, 304, 416], format: 'avif', quality: 62,
+  })
+  return { ...friend, avatar: { src, srcset: srcSet.attribute } }
+}))
 ---
 
 <SiteLayout title="Friend">

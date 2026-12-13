@@ -6,7 +6,7 @@ import snowcat from '../assets/friends/snowcat.jpg'
 import duxing from '../assets/friends/duxing.jpg'
 import maxton from '../assets/friends/maxton.jpg'
 
-export interface Friend<Avatar = string> {
+export interface Friend<Avatar = { src: string; srcset: string }> {
   name: string
   url: string
   avatar?: Avatar
@@ -16,7 +16,7 @@ export interface Friend<Avatar = string> {
 
 export const friends: Friend<ImageMetadata>[] = [
   { name: 'Nick Chen', url: 'https://www.nickchen.top/', avatar: nick, signature: '越平静，越汹涌。' },
-  { name: 'wuye', url: 'https://www.mgoyy.cn/', avatar: wuye },
+  { name: 'wuye', url: 'https://www.mgoyy.cn/', avatar: wuye, signature: '我能学一辈子网安吗' },
   { name: 'jsnow', url: 'https://j5now.github.io/', avatar: jsnow, signature: '北美大豆包，超级基米王' },
   { name: 'snowcat', url: 'https://www.sadsnowcat.com/', avatar: snowcat, signature: '为了没有泪水的明天' },
   { name: 'duxing', url: 'https://s0lowalker.github.io/', avatar: duxing, signature: '世界既不黑也不白，而是一道精致的灰' },

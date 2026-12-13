@@ -80,8 +80,8 @@ import avatar from '../assets/avatar.jpg'
     :global([data-playing]) .wings { animation: pick var(--beat) var(--attack); }
     :global([data-playing]) .groove { animation: turn calc(2 * var(--beat)) var(--attack); }
     @keyframes pick {
-      from { translate: -42% 22%; opacity: .1; }
-      58% { translate: 4% -3%; }
+      from { translate: calc(-42% * var(--direction)) calc(22% * var(--direction)); opacity: .1; }
+      58% { translate: calc(4% * var(--direction)) calc(-3% * var(--direction)); }
       to { translate: 0; opacity: 1; }
     }
     @keyframes turn { from { rotate: -56deg; } }

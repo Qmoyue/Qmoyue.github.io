@@ -23,7 +23,7 @@
 | 副歌 | [HomeChorus](../src/components/HomeChorus.astro) 提供[吉他](../src/components/ElectricGuitar.astro)和矢量图形。[海报](../src/components/ChorusPoster.vue)与封套复用同一份线稿。 | [ChorusMenu](../src/components/ChorusMenu.vue) 分开保存鼠标预览和点击固定的选择。移开时回到固定项。 |
 | 尾奏 | [HomeOutro](../src/components/HomeOutro.astro) 提供背景和项目。[效果器](../src/components/ProjectPedal.vue)只显示传入的铭牌与档位。 | [ProjectRack](../src/components/ProjectRack.vue) 用名单中的绝对序号推导当前组。通常一组两项，视窗高度不超过 `38rem` 时一组一项。 |
 
-四段的 HTML 一起送到浏览器。后三段用 `client:idle`，在首屏渲染后的空闲时间准备交互。只看首屏也会下载这部分脚本，换来翻屏时少一次等待。键盘方向由 [menuFocus.ts](../src/lib/menuFocus.ts) 处理，项目组与友链共用[切换按钮](../src/components/TrackControls.vue)和[编号规则](../src/lib/track.ts)。
+四段的 HTML 一起送到浏览器。后三段用 `client:load` 并行请求菜单脚本。这样只看首屏也会下载后三段的脚本，换来第一次翻页时能更早操作菜单。交互准备期间，浏览器可以暂缓排版远处的段落。菜单接手后恢复正常布局，保留每段的实际高度。键盘方向由 [menuFocus.ts](../src/lib/menuFocus.ts) 处理，项目组与友链共用[切换按钮](../src/components/TrackControls.vue)和[编号规则](../src/lib/track.ts)。
 
 [章节导航](../src/components/HomeChapters.astro)给出普通锚点。[homePaging.ts](../src/lib/homePaging.ts)测量页眉和各段的实际高度。只有四段都能放进视窗，逐屏模式才接管滚轮。读者可切回连续滚动。主题与浏览模式分别记在本机，浏览器禁用存储时仍可在当前页切换。
 
@@ -39,7 +39,7 @@
 
 ## 友链如何转动
 
-[Friend 页面](../src/pages/friends.astro)在构建时生成 AVIF 头像。只请求当前这一张，切换时使用独立的图片节点。新图还在路上，唱片中央先露出当前名字的首字。[FriendRecord](../src/components/FriendRecord.vue)用播放位置算出当前朋友，[唱机](../src/components/Turntable.vue)只接收当前头像、名字和角度。[FriendTracks](../src/components/FriendTracks.vue)只排出离唱针最近的五个位置。关闭脚本后列出所有原始链接。
+[Friend 页面](../src/pages/friends.astro)在构建时生成多种宽度的 AVIF 头像。浏览器根据唱片中心的尺寸与屏幕像素密度，为当前朋友选一张图。切换时使用独立的图片节点。新图还在路上，唱片中央先露出当前名字的首字。[FriendRecord](../src/components/FriendRecord.vue)用播放位置算出当前朋友，[唱机](../src/components/Turntable.vue)只接收当前头像、名字和角度。[FriendTracks](../src/components/FriendTracks.vue)只排出离唱针最近的五个位置。关闭脚本后列出所有原始链接。
 
 [wheelInput.ts](../src/lib/wheelInput.ts)只判断滚轮和拖动手势。分类在两端停下，友链首尾相接。短拖先取消链接点按，再判断距离够不够换项，手指松开不会顺带打开网站。
 
@@ -47,6 +47,6 @@
 
 [SiteLayout](../src/layouts/SiteLayout.astro)在首帧决定昼夜主题。[site.css](../src/styles/site.css)定义颜色、字库、固定页眉高度和减少动效规则。[导航](../src/components/Header.astro)负责访问页面，[签名](../src/components/Autograph.astro)只负责重播[笔迹](../src/assets/moyue.svg)。
 
-三个入口共用 Vue 运行时与输入处理脚本。带版本指纹的资源交给浏览器缓存。只有主导航开启了预取，浏览文章列表时不下载每篇正文。
+三个入口共用 Vue 运行时与输入处理脚本。渲染入口和运行时打在一起，浏览器拿到入口就能执行。签名和文章目录各自生成一份带版本指纹的脚本，跨页复用浏览器缓存。正文页不加载 Vue。只有主导航开启了预取，浏览文章列表时不下载每篇正文。
 
 本地命令和发布步骤见 [README](../README.md)。

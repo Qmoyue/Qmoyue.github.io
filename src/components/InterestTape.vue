@@ -177,7 +177,7 @@ onMounted(() => { ready.value = true })
     button::before, button[aria-pressed=true] .signal { display: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-playing] .tape { animation: swing calc(var(--beat) * 1.38) var(--attack); }
+    [data-playing] .tape { animation: swing var(--beat) var(--attack); }
     [data-playing] ol { animation: snap var(--half) var(--step) var(--attack) backwards; }
     .legend span { animation: snap var(--half) var(--attack); }
     [data-playing] .sticker { animation: stamp var(--beat) var(--attack); }
@@ -191,7 +191,10 @@ onMounted(() => { ready.value = true })
       animation: flick var(--beat) calc(var(--n) * var(--step) / 4) var(--attack);
     }
     @keyframes flick { from { scale: 1 .22; } 42% { scale: 1 1.45; } 72% { scale: 1 .7; } }
-    @keyframes swing { from { translate: calc(25% * var(--direction)) -4%; rotate: 14deg; } 57% { translate: -2%; rotate: -3deg; } }
+    @keyframes swing {
+      from { translate: calc(-16% * var(--direction)) calc(5% * var(--direction)); rotate: 12deg; }
+      57% { translate: 0 0; rotate: -3deg; }
+    }
     @keyframes snap { from { translate: -8%; } 63% { translate: 2%; } }
   }
   @media (max-width:48rem) and (min-height:32.01rem), (max-aspect-ratio:4/5) {

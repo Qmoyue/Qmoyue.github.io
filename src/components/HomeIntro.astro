@@ -146,9 +146,8 @@ import { profile } from '../site'
       68% { scale: 1 1.6; }
     }
     @keyframes accent {
-      from { translate: -10% 6%; scale: .88; }
-      48% { translate: 2% -1%; scale: 1.06; }
-      65% { translate: 2% -1%; scale: 1.06; }
+      from { translate: calc(-10% * var(--direction)) calc(6% * var(--direction)); scale: .88; }
+      48%, 65% { translate: 0; scale: 1.06; }
       to { translate: 0; scale: 1; }
     }
     @keyframes snap {

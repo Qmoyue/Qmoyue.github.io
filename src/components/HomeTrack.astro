@@ -28,6 +28,10 @@ const { id, number } = Astro.props
     overflow: clip;
     min-height: var(--space);
   }
+  /* 只在接管前跳过屏外排版。交互就绪后按真实高度判断能否逐屏。 */
+  @media (scripting: enabled) {
+    .track:has(> :global(astro-island[ssr])) { content-visibility: auto; }
+  }
   section:not(#intro) .track {
     display: grid;
     grid-template-columns: minmax(0,1fr);

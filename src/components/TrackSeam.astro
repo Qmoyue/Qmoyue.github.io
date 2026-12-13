@@ -70,8 +70,8 @@ const envelope = Array.from({ length: 80 }, (_, i) => {
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      transform: translateX(calc(110% * var(--direction)));
-      animation: pass var(--speed) cubic-bezier(.54,.04,.3,1) backwards;
+      transform: translate(calc(105% * var(--direction)), calc(-53% * var(--direction)));
+      animation: pass var(--half) cubic-bezier(.46,.05,.4,1);
     }
     /* 色块、网点和章节号一起移动，裁切交给当前章节。 */
     .wipe svg { position: absolute; inset: 3% -3%; width: 106%; height: 94%; }
@@ -84,11 +84,8 @@ const envelope = Array.from({ length: 80 }, (_, i) => {
       -webkit-text-stroke: .045em var(--black);
       paint-order: stroke fill;
     }
-    @keyframes pass {
-      from { transform: translate(calc(-6% * var(--direction)), 4%); }
-      28% { transform: translate(0, 0); }
-      to { transform: translate(calc(105% * var(--direction)),calc(-53% * var(--direction))); }
-    }
+    /* 从正中沿同一条斜线离场。反向时只换终点，不做回拉。 */
+    @keyframes pass { from { transform: translate(0, 0); } }
   }
   @media (orientation: portrait) { .marker { top: 1.85rem; font-size: 1rem; } }
   @media (max-height: 42rem) { .marker { top: 1.66rem; font-size: 1rem; } }

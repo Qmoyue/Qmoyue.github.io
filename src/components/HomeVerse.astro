@@ -5,7 +5,7 @@ import InterestTape from './InterestTape.vue'
 import Riverbank from './Riverbank.astro'
 ---
 
-<InterestTape client:idle items={profile.interests}>
+<InterestTape client:load items={profile.interests}>
   <div class="bio" slot="bio">
     <h2 id="verse-title" class="section-title">About me</h2>
     <p lang="en">
@@ -37,7 +37,7 @@ import Riverbank from './Riverbank.astro'
     :global([data-playing]) .section-title::after { transform-origin: left; animation: underline var(--half) var(--step) var(--attack) backwards; }
     :global([data-playing]) .guitar { animation: ring var(--beat) var(--step) var(--attack); }
     @keyframes ring { from { scale: .6; rotate: 22deg; } 54% { scale: 1.22; rotate: -13deg; } }
-    @keyframes place { from { translate: calc(-18% * var(--direction)) 4%; } 62% { translate: 2% -1%; } }
+    @keyframes place { from { translate: calc(-15% * var(--direction)) calc(4% * var(--direction)); } }
     @keyframes underline { from { scale: 0 1; } }
   }
   @media (max-width:48rem) and (min-height:32.01rem), (max-aspect-ratio:4/5) {
