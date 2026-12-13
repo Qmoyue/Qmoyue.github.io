@@ -57,18 +57,22 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
     next.setAttribute('data-playing', '')
   }
 
+  // 只有尺寸变化时才读布局。滚动中比较页中线经过的位置，留出一小段防抖距离。
+  let boundaries: number[] = []
+  let margin = 0
   function sync() {
-    const middle = (header.clientHeight + innerHeight) / 2
-    const bounds = sections[active]?.getBoundingClientRect()
-    const margin = Math.min(28, innerHeight * .035)
-    if (bounds && bounds.top < middle + margin && bounds.bottom > middle - margin) return
-    highlight(sections.findIndex(section => section.getBoundingClientRect().bottom > middle))
+    const y = scrollY
+    if (active >= 0 && y >= (boundaries[active - 1] ?? -Infinity) - margin && y < boundaries[active] + margin) return
+    highlight(boundaries.findIndex(end => end > y))
   }
 
   function measure() {
-    // 正文放不下一屏时恢复整页滚动，放大字号、横屏和旋转设备也能读完。
-    const available = innerHeight - header.offsetHeight + 2
-    const fits = sections.every(section => section.offsetHeight <= available)
+    const height = header.offsetHeight
+    const offset = scrollY - (height + innerHeight) / 2
+    const bounds = sections.map(section => section.getBoundingClientRect())
+    boundaries = bounds.map(rect => rect.bottom + offset)
+    margin = Math.min(28, innerHeight * .035)
+    const fits = bounds.every(rect => rect.height <= innerHeight - height + 2)
     control.hidden = !fits
     const next = fits && preferred
     if (next !== enabled) {
@@ -93,7 +97,7 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
   }
 
   function wheel(event: WheelEvent) {
-    if (!enabled || !event.cancelable || event.defaultPrevented ||
+    if (!event.cancelable || event.defaultPrevented ||
       event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
       Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
     event.preventDefault()
@@ -124,24 +128,12 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
     if (enabled) go(active)
   })
 
+  // 多页站跟随文档销毁。浏览器从历史缓存恢复整页时，只需重新量一次。
   const observer = new ResizeObserver(measure)
-  function start() {
-    measure()
-    sections.forEach(section => observer.observe(section))
-    observer.observe(header)
-    window.addEventListener('resize', measure)
-    document.addEventListener('scroll', sync, { passive: true })
-    document.addEventListener('keydown', keys)
-  }
-
-  window.addEventListener('pageshow', event => { if (event.persisted) start() })
-  window.addEventListener('pagehide', () => {
-    observer.disconnect()
-    enabled = false
-    window.removeEventListener('resize', measure)
-    document.removeEventListener('scroll', sync)
-    document.removeEventListener('keydown', keys)
-    window.removeEventListener('wheel', wheel)
-  })
-  start()
+  for (const element of [header, ...sections]) observer.observe(element)
+  window.addEventListener('resize', measure)
+  window.addEventListener('pageshow', event => { if (event.persisted) measure() })
+  document.addEventListener('scroll', sync, { passive: true })
+  document.addEventListener('keydown', keys)
+  measure()
 }

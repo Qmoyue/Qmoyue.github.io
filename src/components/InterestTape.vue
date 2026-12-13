@@ -178,7 +178,7 @@ onMounted(() => { ready.value = true })
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-playing] .tape { animation: swing calc(var(--beat) * 1.38) var(--attack); }
-    [data-playing] strong { animation: snap var(--half) calc(var(--order) * var(--step) / 2) var(--attack); }
+    [data-playing] ol { animation: snap var(--half) var(--step) var(--attack) backwards; }
     .legend span { animation: snap var(--half) var(--attack); }
     [data-playing] .sticker { animation: stamp var(--beat) var(--attack); }
     @keyframes stamp {

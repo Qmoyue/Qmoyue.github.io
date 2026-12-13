@@ -175,19 +175,14 @@ const anime = computed(() => items.filter(item => item.kind === 'Anime').length)
     .lead { margin-top: 3svh; }
   }
   @media (prefers-reduced-motion:no-preference) {
-    [data-playing] .stage { animation: land var(--beat) var(--attack); }
-    [data-playing] .rays { animation: strike var(--beat) var(--step) var(--attack); }
-    [data-playing] .print { animation: punch var(--half) var(--attack); }
-    [data-playing] text { animation: slash var(--half) var(--attack); }
-    [data-playing] text + text { animation-delay: calc(var(--step) / 2); }
+    [data-playing] .print { animation: land var(--beat) var(--attack); }
+    [data-playing] .title svg { animation: slash var(--half) var(--attack); }
     [data-playing] .caption { animation: label var(--half) var(--attack); }
     @keyframes label { from { translate: -4% 0; } }
     @keyframes land {
       from { translate: calc(-27% * var(--direction)) calc(15% * var(--direction)); rotate: -9deg; }
       60% { translate: 3% -2%; rotate: 2deg; }
     }
-    @keyframes strike { 30% { scale: 1.1; rotate: -4deg; } 67% { scale: .98; } }
-    @keyframes punch { from { scale: .75; rotate: -9deg; } 64% { scale: 1.07; } }
     @keyframes slash { from { translate: -10% 0; } 60% { translate: 2% 0; } }
   }
 </style>

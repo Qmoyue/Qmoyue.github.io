@@ -5,7 +5,7 @@ import InterestTape from './InterestTape.vue'
 import Riverbank from './Riverbank.astro'
 ---
 
-<InterestTape client:visible items={profile.interests}>
+<InterestTape client:idle items={profile.interests}>
   <div class="bio" slot="bio">
     <h2 id="verse-title" class="section-title">About me</h2>
     <p lang="en">

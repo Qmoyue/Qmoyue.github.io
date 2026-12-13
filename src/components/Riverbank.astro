@@ -11,7 +11,7 @@ const grain = 'river-dots-' + id
     </pattern>
     {id === 'verse' && <path id="swallow" d="M0 0Q-23 -30-63 -30Q-37 -22-21 -7L-30 -10Q-10 -1-4 11L-9 33 1 21 9 29 6 10Q21 -9 51 -14L38 -15 70 -25Q32 -26 0 0Z"/>}
   </defs>
-  <g class="sundown">
+  <g>
     {id === 'verse' ? (
       <g>
         <circle cx="537" cy="261" r="241" fill="var(--accent)"/>
@@ -54,10 +54,8 @@ const grain = 'river-dots-' + id
   }
   @media (prefers-reduced-motion: no-preference) {
     :global([data-playing]) .birds { animation: fly calc(2 * var(--beat)) var(--attack); }
-    :global([data-playing]) .sundown { animation: rise var(--beat) var(--attack); }
     :global([data-playing]) .stars { animation: glint var(--beat) var(--step) var(--attack); transform-origin: 54% 13%; }
     @keyframes glint { from { scale: .45; } 56% { scale: 1.1; } }
     @keyframes fly { from { translate: -13% 5%; } }
-    @keyframes rise { from { translate: 0 9%; } }
   }
 </style>

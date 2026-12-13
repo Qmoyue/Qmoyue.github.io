@@ -23,13 +23,13 @@
 | 副歌 | [HomeChorus](../src/components/HomeChorus.astro) 提供[吉他](../src/components/ElectricGuitar.astro)和矢量图形。[海报](../src/components/ChorusPoster.vue)与封套复用同一份线稿。 | [ChorusMenu](../src/components/ChorusMenu.vue) 分开保存鼠标预览和点击固定的选择。移开时回到固定项。 |
 | 尾奏 | [HomeOutro](../src/components/HomeOutro.astro) 提供背景和项目。[效果器](../src/components/ProjectPedal.vue)只显示传入的铭牌与档位。 | [ProjectRack](../src/components/ProjectRack.vue) 用名单中的绝对序号推导当前组。通常一组两项，视窗高度不超过 `38rem` 时一组一项。 |
 
-后三段的 HTML 随页面发出。各段进入视野时，`client:visible` 才加载交互。键盘方向由 [menuFocus.ts](../src/lib/menuFocus.ts) 处理，项目组与友链共用[切换按钮](../src/components/TrackControls.vue)和[编号规则](../src/lib/track.ts)。
+四段的 HTML 一起送到浏览器。后三段用 `client:idle`，在首屏渲染后的空闲时间准备交互。只看首屏也会下载这部分脚本，换来翻屏时少一次等待。键盘方向由 [menuFocus.ts](../src/lib/menuFocus.ts) 处理，项目组与友链共用[切换按钮](../src/components/TrackControls.vue)和[编号规则](../src/lib/track.ts)。
 
 [章节导航](../src/components/HomeChapters.astro)给出普通锚点。[homePaging.ts](../src/lib/homePaging.ts)测量页眉和各段的实际高度。只有四段都能放进视窗，逐屏模式才接管滚轮。读者可切回连续滚动。主题与浏览模式分别记在本机，浏览器禁用存储时仍可在当前页切换。
 
 ## 一篇文章走三条路
 
-[内容集合](../src/content.config.ts)校验日期与标签。[posts.ts](../src/lib/posts.ts)渲染标题、检查重名、排序。开发时重新读文件，生产构建时复用结果。
+[内容集合](../src/content.config.ts)校验日期与标签。[posts.ts](../src/lib/posts.ts)渲染标题、检查重名、排序。开发时重新读文件，生产构建时复用结果。高亮时合并相邻的同色文字，昼夜两种颜色都和外层相同的部分直接继承。
 
 1. [归档](../src/pages/blog/index.astro)只把列表用得到的字段交给 [PostBrowser](../src/components/PostBrowser.vue)。[分类](../src/components/PostCategories.vue)处理选中项和手势，[列表](../src/components/PostList.vue)处理链接和焦点。搜索索引到第一次输入时才生成。
 2. [正文](../src/pages/blog/%5Bslug%5D.astro)直接输出每篇文章。[目录](../src/components/ArticleOutline.astro)从渲染后的标题取链接，滚动时查找阅读线以上的最后一个标题。宽度达到 `55rem` 后目录放在左侧。[阅读样式](../src/styles/reading.css)单独维护。
@@ -39,12 +39,14 @@
 
 ## 友链如何转动
 
-[Friend 页面](../src/pages/friends.astro)在构建时生成头像小图。[FriendRecord](../src/components/FriendRecord.vue)用播放位置算出当前朋友，[唱机](../src/components/Turntable.vue)只接收当前头像、名字和角度。[FriendTracks](../src/components/FriendTracks.vue)只排出离唱针最近的五个位置。关闭脚本后列出所有原始链接。
+[Friend 页面](../src/pages/friends.astro)在构建时生成 AVIF 头像。只请求当前这一张，切换时使用独立的图片节点。新图还在路上，唱片中央先露出当前名字的首字。[FriendRecord](../src/components/FriendRecord.vue)用播放位置算出当前朋友，[唱机](../src/components/Turntable.vue)只接收当前头像、名字和角度。[FriendTracks](../src/components/FriendTracks.vue)只排出离唱针最近的五个位置。关闭脚本后列出所有原始链接。
 
 [wheelInput.ts](../src/lib/wheelInput.ts)只判断滚轮和拖动手势。分类在两端停下，友链首尾相接。短拖先取消链接点按，再判断距离够不够换项，手指松开不会顺带打开网站。
 
 ## 共用的外壳
 
 [SiteLayout](../src/layouts/SiteLayout.astro)在首帧决定昼夜主题。[site.css](../src/styles/site.css)定义颜色、字库、固定页眉高度和减少动效规则。[导航](../src/components/Header.astro)负责访问页面，[签名](../src/components/Autograph.astro)只负责重播[笔迹](../src/assets/moyue.svg)。
+
+三个入口共用 Vue 运行时与输入处理脚本。带版本指纹的资源交给浏览器缓存。只有主导航开启了预取，浏览文章列表时不下载每篇正文。
 
 本地命令和发布步骤见 [README](../README.md)。

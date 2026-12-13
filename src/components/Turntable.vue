@@ -23,8 +23,9 @@ defineProps<{ name: string; avatar?: string; angle: number }>()
       </svg>
     </div>
     <div class="label">
-      <img v-if="avatar" :src="avatar" width="208" height="208" alt="" />
-      <span v-else>{{ name[0] }}</span>
+      <span>{{ name[0] }}</span>
+      <!-- 换人时只换图片节点，避免浏览器在新图到达前继续绘制上一张。 -->
+      <img v-if="avatar" :key="avatar" :src="avatar" width="208" height="208" alt="" />
     </div>
     <svg class="deck" viewBox="0 0 500 500">
       <g fill="none" stroke="#fff">
@@ -129,6 +130,7 @@ defineProps<{ name: string; avatar?: string; angle: number }>()
   font: 700 2rem/1 var(--display);
   text-transform: uppercase;
 }
+.label > * { grid-area: 1 / 1; }
 .label img {
   width: 100%;
   height: 100%;

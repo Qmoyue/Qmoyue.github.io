@@ -10,7 +10,7 @@ const active = (href: string) => href === '/' ? path === href : path.startsWith(
   <Autograph />
   <nav aria-label="主导航">
     {navigation.map(({ href, label }) => (
-      <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>
+      <a href={href} data-astro-prefetch={path === href ? undefined : 'hover'} aria-current={active(href) ? 'page' : undefined}>{label}</a>
     ))}
   </nav>
   <div class="tools">

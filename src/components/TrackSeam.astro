@@ -19,22 +19,18 @@ const envelope = Array.from({ length: 80 }, (_, i) => {
   </div>
 }
 <div class="wipe" aria-hidden="true">
-  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="var(--milk)">
-    <path d="M0 870 740 160 620 320 990 100 280 820 420 660 80 890 240 690Z"/>
-  </svg>
-  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="var(--accent)">
-    <path d="M0 860 740 110 520 400 1000 50 460 660 540 520 140 900 270 650Z"/>
-  </svg>
   <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
     <defs>
-      <pattern id={'tone-' + id} width="5" height="8" patternUnits="userSpaceOnUse">
-        <rect width="5" height="8" fill="var(--black)"/>
-        <ellipse cx="2.5" cy="4" rx=".89" ry="1.45" fill="var(--milk)" opacity=".24"/>
+      <pattern id={'tone-' + id} width="6" height="9" patternUnits="userSpaceOnUse">
+        <rect width="6" height="9" fill="var(--black)"/>
+        <ellipse cx="3" cy="4.5" rx="1" ry="1.6" fill="var(--milk)" opacity=".24"/>
       </pattern>
     </defs>
+    <path fill="var(--milk)" d="M0 870 740 160 620 320 990 100 280 820 420 660 80 890 240 690Z"/>
+    <path fill="var(--accent)" d="M0 860 740 110 520 400 1000 50 460 660 540 520 140 900 270 650Z"/>
     <path fill={'url(#tone-' + id + ')'} d="M0 830 710 100 630 250 980 60 300 810 410 670 120 840 250 630Z"/>
   </svg>
-  <div class="count"><span>{number}</span></div>
+  <span class="count">{number}</span>
 </div>
 
 <style>
@@ -74,33 +70,24 @@ const envelope = Array.from({ length: 80 }, (_, i) => {
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      overflow: clip;
-    }
-    .wipe svg, .count {
       transform: translateX(calc(110% * var(--direction)));
       animation: pass var(--speed) cubic-bezier(.54,.04,.3,1) backwards;
     }
-    /* 每层先画成单独的图，再仅移动整层，避免每帧重新裁切大面积多边形。 */
-    .wipe svg { position: absolute; inset: -20% -35%; width: 170%; height: 140%; }
-    .wipe svg:nth-child(2) { animation-duration: calc(var(--speed) * .89); }
-    .wipe svg:nth-child(3) { animation-duration: calc(var(--speed) * .8); }
+    /* 色块、网点和章节号一起移动，裁切交给当前章节。 */
+    .wipe svg { position: absolute; inset: 3% -3%; width: 106%; height: 94%; }
     .count {
-      position: relative;
-      width: 100%;
-      text-align: center;
-      font: 700 min(39vw,47svh)/.95 var(--display);
+      transform: translateY(-8%) rotate(-11deg) skewX(-17deg);
+      font: 700 min(35vw,43svh)/.95 var(--display);
       letter-spacing: -.045em;
       color: var(--milk);
       text-shadow: .035em .03em var(--accent), .062em .05em var(--black);
       -webkit-text-stroke: .045em var(--black);
       paint-order: stroke fill;
-      animation-duration: calc(var(--speed) * .78);
     }
-    .count span { display: block; transform: translateY(-8%) rotate(-11deg) skewX(-17deg); }
     @keyframes pass {
       from { transform: translate(calc(-6% * var(--direction)), 4%); }
       28% { transform: translate(0, 0); }
-      to { transform: translate(calc(95% * var(--direction)),calc(-53% * var(--direction))); }
+      to { transform: translate(calc(105% * var(--direction)),calc(-53% * var(--direction))); }
     }
   }
   @media (orientation: portrait) { .marker { top: 1.85rem; font-size: 1rem; } }

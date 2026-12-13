@@ -222,7 +222,7 @@ function reset() {
     button { font-size: .75rem; aspect-ratio: 1; align-self: center; }
   }
   @media (prefers-reduced-motion:no-preference) {
-    [data-playing] button { animation: deal var(--half) calc(var(--order) * var(--step) / 3) var(--attack); }
-    @keyframes deal { from { translate: -18% 12%; rotate: -8deg; } 70% { rotate: 2deg; } }
+    [data-playing] ol { animation: deal var(--half) var(--step) var(--attack) backwards; }
+    @keyframes deal { from { translate: -3% 10%; rotate: -2deg; } 70% { translate: .5% -1%; } }
   }
 </style>

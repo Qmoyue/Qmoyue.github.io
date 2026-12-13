@@ -42,3 +42,31 @@ test('友链上短拖不打开外站，重播页眉签名保留当前选择', as
   await expect(page).toHaveURL(origin + '/friends/')
   await expect(active).toBeInViewport()
 })
+
+test('头像慢加载时只露出当前朋友的首字，下载完成再显示头像', async ({ origin, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(origin + '/friends/')
+  const avatar = page.locator('main img')
+  await avatar.evaluate((img: HTMLImageElement) => img.decode())
+
+  // 只延后下一张真实图片的请求。加载时 currentSrc 可能为空，屏幕却还留着旧图。
+  const download = Promise.withResolvers<void>()
+  await page.route('**/_astro/wuye.*', async route => {
+    await download.promise
+    await route.continue()
+  }, { times: 1 })
+
+  const initial = page.getByText('w', { exact: true })
+  try {
+    await page.getByRole('button', { name: '选择 wuye' }).click()
+    await expect(page.getByRole('link', { name: '访问 wuye' })).toBeVisible()
+    await expect(initial).toBeVisible()
+    const visible = await initial.screenshot()
+    const uncovered = await initial.screenshot({ style: 'main img { visibility: hidden !important; }' })
+    expect(visible.equals(uncovered), '新图未到时，首字应完全露出').toBe(true)
+  } finally {
+    download.resolve()
+  }
+  await avatar.evaluate((img: HTMLImageElement) => img.decode())
+  await expect(avatar).toHaveAttribute('src', /\/wuye\./)
+})
