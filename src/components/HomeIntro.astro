@@ -1,0 +1,192 @@
+---
+import Portrait from './Portrait.astro'
+import Wordmark from './Wordmark.astro'
+import GuitarStrings from './GuitarStrings.astro'
+import { profile } from '../site'
+---
+
+<div class="intro">
+  <div class="print" aria-hidden="true"></div>
+  <GuitarStrings />
+  <div class="identity">
+    <Portrait />
+    <div class="signature">
+      <svg aria-hidden="true" class="attack" viewBox="0 0 82 74" fill="var(--accent)">
+        <path d="m4 51 9-40 13 5zM16 56 45 0l15 9zM25 63l43-31 7 13z"/>
+      </svg>
+      <h1 id="intro-title">
+        <span class="sr-only">{profile.name}</span>
+        <Wordmark />
+        <span class="meter" aria-hidden="true">
+          {[7, 13, 9, 18, 12, 6].map((size, index) => <i style={`height:${size}%;--order:${index}`}></i>)}
+        </span>
+      </h1>
+      <p>{profile.signature.map(line => <span>{line}</span>)}</p>
+    </div>
+  </div>
+  <span class="cue" aria-hidden="true">Scroll</span>
+</div>
+
+<script>
+  import { bindStrum } from '../lib/strum'
+
+  const surface = document.querySelector<HTMLElement>('.intro')!
+  bindStrum({
+    surface,
+    artwork: surface.querySelector('.identity')!,
+    svg: surface.querySelector<SVGSVGElement>('[data-strings]')!,
+    bars: surface.querySelectorAll<HTMLElement>('.meter i'),
+  })
+
+  const cue = surface.querySelector<HTMLElement>('.cue')!
+  // 离开页首就停掉提示。回到顶部时重新等一拍，滚动途中不会反复闪现。
+  function syncCue() {
+    const away = window.scrollY > 1
+    if (cue.hidden !== away) cue.hidden = away
+  }
+
+  syncCue()
+  document.addEventListener('scroll', syncCue, { passive: true })
+  window.addEventListener('pageshow', syncCue)
+</script>
+
+<style>
+  .intro {
+    min-height: calc(100svh - var(--header));
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: grid;
+    place-items: center;
+    padding: 4rem var(--gutter) calc(var(--header) + 4rem);
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: clamp(4.3rem, 8.6vw, 9rem);
+  }
+  .signature { position: relative; width: clamp(16.6rem, min(33vw, 58svh), 30rem); }
+  h1 { position: relative; }
+  .signature .meter {
+    position: absolute;
+    top: 69%;
+    left: 67%;
+    width: 24%;
+    height: 38%;
+    display: flex;
+    gap: 6%;
+    align-items: center;
+    transform: rotate(-5deg) skew(-13deg);
+    pointer-events: none;
+  }
+  .meter i {
+    flex: 1;
+    background: var(--accent);
+    min-height: 3px;
+  }
+  .signature p {
+    margin: 1.2rem 0 0 5%;
+    font: 500 clamp(1.22rem, 1.78vw, 1.7rem)/1.85 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', serif;
+    letter-spacing: .16em;
+  }
+  .signature p span { display: block; }
+  .signature p span + span { padding-left: 1.9em; }
+  .print {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background: radial-gradient(var(--ink) .9px, transparent 1.15px) 50% / 5px 5px;
+    opacity: .15;
+    mask-image: radial-gradient(ellipse 26% 29% at 27% 50%, black, transparent 90%),
+      radial-gradient(ellipse 31% 34% at 101% 73%, black, transparent 85%);
+    clip-path: polygon(0 60%,60% 15%,35% 41%,60% 28%,29% 64%,80% 55%,100% 38%,100% 75%,0 100%);
+  }
+  .attack {
+    position: absolute;
+    width: 14%;
+    left: 97%;
+    top: -11%;
+    pointer-events: none;
+    transform: rotate(8deg);
+  }
+  .cue { display: none; }
+  @media (max-width: 48rem), (max-height: 32rem) and (pointer: coarse) {
+    .cue:not([hidden]) {
+      position: absolute;
+      opacity: .74;
+      bottom: env(safe-area-inset-bottom);
+      display: grid;
+      justify-items: center;
+      gap: .46rem;
+      font: 700 .78rem/1 var(--display);
+      text-transform: uppercase;
+      letter-spacing: .17em;
+      padding-left: .17em;
+      color: var(--muted);
+      pointer-events: none;
+      user-select: none;
+    }
+    .cue::after {
+      content: '';
+      width: 2px;
+      height: clamp(.7rem, 3svh, 1.75rem);
+      background: linear-gradient(var(--rule) 45%, var(--accent) 45%);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-playing]) h1 { animation: accent var(--beat) var(--attack); }
+    :global([data-playing]) .attack { animation: snap var(--half) var(--step) var(--attack) backwards; }
+    :global([data-playing]) .meter i {
+      animation: riff var(--beat) calc(var(--step) + var(--order) * var(--step) / 3) ease-out;
+    }
+    @keyframes riff {
+      15% { scale: 1 2.7; }
+      37% { scale: 1 .84; }
+      68% { scale: 1 1.6; }
+    }
+    @keyframes accent {
+      from { translate: -10% 6%; scale: .88; }
+      48% { translate: 2% -1%; scale: 1.06; }
+      65% { translate: 2% -1%; scale: 1.06; }
+      to { translate: 0; scale: 1; }
+    }
+    @keyframes snap {
+      from { scale: .1; }
+      58% { scale: 1.24; }
+      to { scale: 1; }
+    }
+    .cue {
+      animation: drift calc(10 * var(--beat)) .9s ease-in-out infinite backwards;
+    }
+    @keyframes drift {
+      0%, 100% { opacity: .08; translate: 0 -1px; }
+      42% { opacity: .72; translate: 0 2px; }
+      66% { opacity: .48; translate: 0 1px; }
+    }
+  }
+  @media (max-width: 44rem), (max-aspect-ratio: 4/5) {
+    .intro { padding: 2.3rem 1rem clamp(4rem, 12svh, 8rem); }
+    .identity { flex-direction: column; gap: clamp(2rem, 5svh, 3rem); }
+    .signature { width: min(68vw, clamp(18rem, 33svh, 25rem)); }
+    .attack { left: 95%; }
+    .print { mask-image: radial-gradient(ellipse 55% 26% at 19% 35%, black, transparent); }
+    .signature p {
+      margin: .8rem auto 0;
+      width: fit-content;
+      letter-spacing: .11em;
+      font-size: clamp(1.07rem, 4.9vw, 1.3rem);
+    }
+  }
+
+  @media (max-width: 44rem) and (max-height: 40rem) {
+    .intro { padding-block: 1.65rem 3.25rem; }
+    .identity { gap: 1.7rem; }
+  }
+  @media (min-width: 32.01rem) and (max-height: 32rem) {
+    .intro { padding-block: 1.25rem 2.25rem; }
+    .identity { flex-direction: row; gap: 8vw; }
+    .signature { width: clamp(13.3rem, 30vw, 16rem); }
+    .signature p { font-size: 1rem; }
+  }
+</style>

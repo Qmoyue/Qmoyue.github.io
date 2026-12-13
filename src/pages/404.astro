@@ -1,0 +1,15 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro'
+---
+
+<SiteLayout title="404">
+  <section>
+    <h1 class="section-title">404</h1>
+    <p>没找到这一页。<a href="/blog/">去文章列表找找</a></p>
+  </section>
+</SiteLayout>
+
+<style>
+  section { display: grid; place-content: center; justify-items: center; gap: 2rem; min-height: calc(100svh - var(--header)); }
+  a { color: var(--accent-text); text-underline-offset: .2em; }
+</style>

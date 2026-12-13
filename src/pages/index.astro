@@ -1,0 +1,43 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro'
+import HomeChapters from '../components/HomeChapters.astro'
+import HomeIntro from '../components/HomeIntro.astro'
+import HomeVerse from '../components/HomeVerse.astro'
+import HomeChorus from '../components/HomeChorus.astro'
+import HomeOutro from '../components/HomeOutro.astro'
+import HomeTrack from '../components/HomeTrack.astro'
+
+const chapters = [
+  { id: 'intro', label: '首页', Part: HomeIntro },
+  { id: 'verse', label: '关于我', Part: HomeVerse },
+  { id: 'chorus', label: '我所热爱的', Part: HomeChorus },
+  { id: 'outro', label: '项目', Part: HomeOutro },
+]
+---
+
+<SiteLayout>
+  <div class="home">
+    <HomeChapters chapters={chapters} />
+    {chapters.map(({ id, Part }, i) =>
+      <HomeTrack id={id} number={String(i + 1).padStart(2, '0')}>
+        <Part />
+      </HomeTrack>
+    )}
+  </div>
+</SiteLayout>
+
+<style>
+  :global(html[data-paged]) { scroll-snap-type: y mandatory; }
+  .home {
+    /* 四分音符是一拍，切换和回弹用它的二分、四分时值。 */
+    --beat: 440ms;
+    --half: calc(var(--beat) / 2);
+    --step: calc(var(--beat) / 4);
+    --attack: cubic-bezier(.15,.83,.18,1);
+    --speed: 330ms;
+    --black: #101016;
+    --milk: #f8f5ed;
+    overflow: clip;
+    isolation: isolate;
+  }
+</style>

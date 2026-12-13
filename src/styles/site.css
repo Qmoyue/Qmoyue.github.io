@@ -1,0 +1,86 @@
+@import '@fontsource/barlow-condensed/latin-700.css';
+
+:root {
+  color-scheme: light;
+  --paper: #f8f9fc;
+  --ink: #101526;
+  --muted: #525e73;
+  --accent: #174aea;
+  --accent-text: #123fcf;
+  --on-accent: #fff;
+  --rule: color-mix(in srgb, var(--ink) 17%, transparent);
+  --wash: color-mix(in srgb, var(--ink) 6%, transparent);
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --gutter: clamp(1.15rem, 5vw, 5.5rem);
+  --header: clamp(4.125rem, 8.8svh, 5.25rem);
+  scroll-padding-top: var(--header);
+  scrollbar-gutter: stable;
+  --snap: 165ms cubic-bezier(.18,.83,.23,1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #121216;
+  --ink: #f7f4ee;
+  --muted: #b4b2bc;
+  --accent: #ff2548;
+  --accent-text: #ff637a;
+  --on-accent: #100d11;
+}
+
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding-top: var(--header);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.55;
+}
+h1, h2, h3, p { margin: 0; }
+p + p { margin-top: 1em; }
+button, input, select { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button { background: none; border: 0; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 5px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+.skip { position: fixed; left: -100vw; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 4; padding: .65em; background: var(--paper); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.section-title {
+  position: relative;
+  width: fit-content;
+  font: 700 clamp(4rem, 8.8vw, 8.75rem)/0.92 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+  transform: skew(-10deg) rotate(-4deg);
+}
+.section-title::after {
+  content: '';
+  position: absolute;
+  inset: 98% 9% -8% -4%;
+  background: var(--accent);
+  clip-path: polygon(0 28%, 100% 0, 73% 42%, 82% 35%, 2% 100%);
+}
+
+@media (max-width: 31rem) {
+  :root { --header: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

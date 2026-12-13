@@ -1,0 +1,104 @@
+---
+// 十二平均律。以琴桥为原点算每品的位置，让品丝越往琴身越密。
+const fret = (n: number) => -53 + 713 * 2 ** (-n / 12)
+const body = 'M-211 5C-214-95-173-167-99-171C-37-175-10-124 59-144C131-167 158-200 223-188C263-181 259-153 214-146C172-138 139-116 147-81Q151-56 182-38V38C142 58 101 71 117 105C132 136 188 108 190 137C192 162 152 178 97 161C29 140 14 119-46 155C-151 216-207 133-211 5Z'
+const pegs = Array.from({ length: 6 }, (_, i) => ({ x: 686 + i * 26, y: -9 - i * 2.9 }))
+---
+
+<svg class="guitar" viewBox="0 0 1000 800" aria-hidden="true">
+  <defs>
+    <pattern id="guitar-shade" patternUnits="userSpaceOnUse" width="6" height="6">
+      <circle cx="1.8" cy="1.8" r="1.3" fill="#09090e"/>
+    </pattern>
+  </defs>
+  <g transform="translate(260 560) rotate(-34)" fill="#101016" stroke-linejoin="round">
+    <path d="M-119 169C-138 423 372 65 566 462S866 838 1405 875" fill="none" stroke="#101016" stroke-width="12"/>
+    <path d={body} fill="#0d0e13" stroke="#0d0e13" stroke-width="19" transform="translate(0 7)"/>
+    <path d={body} stroke="#f6f4eb" stroke-width="15"/>
+    <path d={body} stroke="#101016" stroke-width="5"/>
+    <path fill="#2d2e38" d="M-207 18C-201-110-169-148-111-162Q-71-170-15-149Q-75-156-111-137Q-169-106-207 18M41-133C130-151 161-197 235-179C140-172 150-121 41-133M-143 162Q-69 164-7 133L-48 157Q-100 187-143 162"/>
+    <path fill="#f6f4eb" d="M-199-44Q-181-158-93-162Q-166-152-199-44M109-153Q177-190 207-184Q171-184 109-153M-195 88Q-180 130-143 153Q-177 139-195 88"/>
+    <path fill="var(--accent)" d="M-136 159-3-140 10-137-122 164Zm24 9L19-137l6-1-130 307Z"/>
+    <path fill="#09090e" stroke="#f6f4eb" stroke-width="3" d="M147-36Q91-110 177-152Q117-119 65-119C-40-120-73-108-67-55L-30-43-31 42Q-96 73-88 106Q-86 123-38 116C36 104 47 126 117 140Q89 119 93 93Q94 63 148 40Z"/>
+    <path fill="#f6f4eb" d="M143-36Q105-89 147-133C39-93-56-134-61-59L-25-47-25 45Q-82 68-82 102Q-84 116-35 110C29 100 39 122 102 131Q61 84 144 38Z"/>
+    <path d="M-60-63 1-85-45-82 105-111Q48-107-5-106Q-50-104-60-63M-77 100 67 91 34 96 95 126Q17 102-77 110" fill="url(#guitar-shade)"/>
+    <path fill="var(--accent)" d="M-169-68-138-74-126-111-115-79-75-89-108-62-100-29-128-47-166-18-151-55Z"/>
+    <path fill="#f6f4eb" d="M-158-65-134-69-126-96-119-74-94-80-114-64-109-42-128-54-153-34-143-57Z"/>
+    <path fill="#101016" d="M-146-63-131-65-126-81-122-69-108-71-119-62-117-52-128-59-142-48-136-60Z"/>
+    {[[39,-97],[108,-98],[-43,-65],[77,102],[-61,97],[51,61],[112,-48]].map(([x,y]) =>
+      <circle cx={x} cy={y} r="3" fill="#292a31"/>
+    )}
+
+    <g fill="#f6f4eb" stroke="#141419" stroke-width="3">
+      {pegs.map(({x,y}) =>
+        <g transform={`translate(${x} ${y - 20})`}>
+          <path d="M-4 8V-12H4V8Z"/>
+          <rect x="-10" y="-20" width="20" height="12" rx="4"/>
+        </g>
+      )}
+    </g>
+    <path fill="#121219" d="M646-20 816-40Q853-44 858-15Q860 9 832 9L741 15Q719 15 705 25Q681 45 656 22Z" stroke="#0e0f15" stroke-width="16"/>
+    <path fill="#21212b" d="M646-20 816-40Q853-44 858-15Q860 9 832 9L741 15Q719 15 705 25Q681 45 656 22Z" stroke="#f6f4eb" stroke-width="5"/>
+    <path d="M804-16 841-31 826-16 846-22 814-4 820-15Z" fill="var(--accent)"/>
+    <path d="M143-32 660-22V22L143 32Z" fill="#111117" stroke="#111117" stroke-width="12"/>
+    <path d="M143-32 660-22V22L143 32Z" fill="#302e35" stroke="#f6f4eb" stroke-width="4"/>
+    {Array.from({ length: 22 }, (_, i) => {
+      const x = fret(i + 1)
+      const h = 22 + (660 - x) * .019
+      return <path d={`M${x} ${-h}V${h}`} stroke="#cdcad0" stroke-width="2.6"/>
+    })}
+    {[3, 5, 7, 9, 12, 15, 17, 19, 21].map(n =>
+      <g fill="#fff" transform={`translate(${(fret(n) + fret(n-1)) / 2} 0)`}>
+        {n === 12 ? <><circle cy="-11" r="4.6"/><circle cy="11" r="4.6"/></> : <circle r="4.6"/>}
+      </g>
+    )}
+
+    <g stroke="#0b0b10" stroke-width="3">
+      <rect x="-83" y="-39" width="43" height="78" rx="6" fill="#797980"/>
+      {[-4, 51, 107].map(x =>
+        <g transform={`translate(${x} 0) rotate(${x < 0 ? -10 : 0})`}>
+          <rect x="-12" y="-43" width="24" height="86" rx="11" fill="#2f3037"/>
+          {pegs.map((_, i) => <circle cy={-26 + i * 10.4} r="3.8" fill="#f7f5ee" stroke-width="1"/>)}
+        </g>
+      )}
+      {[-44,4,50].map((x, i) =>
+        <g transform={`translate(${x} ${85 - i * 9})`}>
+          <circle r="14" fill="#13131a"/>
+          <circle cx="-2" cy="-3" r="12" fill="#f6f4eb"/>
+          <path d="M-3-13 -2-6"/>
+        </g>
+      )}
+      <ellipse cx="-129" cy="88" rx="32" ry="16" fill="#dad9d9" transform="rotate(-32 -129 88)"/>
+      <circle cx="-116" cy="80" r="10"/>
+    </g>
+    <path d="M-117 78Q-109 94-111 116" stroke="#18181d" stroke-width="12" fill="none"/>
+    <path d="M-111 107-116 148" stroke="#d0ced0" stroke-width="14"/>
+    <path d="M-108 106-114 146" stroke="#151519" stroke-width="6"/>
+    <path d="M-116 147-119 170" stroke="#111117" stroke-width="13"/>
+    <path d="M-56 37-32 65 57 137" stroke="#0f1017" stroke-width="7" fill="none"/>
+    <path d="M-56 35-31 64 57 135" stroke="#c7c6c8" stroke-width="4" fill="none"/>
+    <path d="M38 121 75 151" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round"/>
+    <path d="M659-23V23" stroke="#fbf6ed" stroke-width="8"/>
+    {pegs.map(({x,y}, i) =>
+      <g>
+        <rect x="-77" y={-33 + i * 11.5} width="24" height="9" rx="2" fill="#f6f4eb"/>
+        <circle cx={x} cy={y} r="7" fill="#c9c8ce"/>
+        <circle cx={x} cy={y} r="3"/>
+        <path class="wire" d={`M-65 ${-28 + i * 11.2}L660 ${-16 + i * 6.4} ${x} ${y}`} stroke="#eeeef1" stroke-width={1.45 - i * .13} fill="none"/>
+      </g>
+    )}
+  </g>
+</svg>
+
+<style>
+  .guitar { width: 100%; display: block; overflow: visible; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .guitar:hover .wire { animation: ring 320ms ease-out; }
+    @keyframes ring {
+      15% { transform: translateY(2px); }
+      30% { transform: translateY(-1.5px); }
+      50% { transform: translateY(1px); }
+      72% { transform: translateY(-.5px); }
+    }
+  }
+</style>

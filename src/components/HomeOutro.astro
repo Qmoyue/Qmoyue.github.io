@@ -1,0 +1,9 @@
+---
+import Riverbank from './Riverbank.astro'
+import ProjectRack from './ProjectRack.vue'
+import { projects } from '../site/home'
+---
+
+<ProjectRack client:visible items={projects}>
+  <Riverbank id="outro" />
+</ProjectRack>

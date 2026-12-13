@@ -1,0 +1,63 @@
+---
+interface Props { id: 'verse' | 'outro' }
+const { id } = Astro.props
+const grain = 'river-dots-' + id
+---
+
+<svg viewBox="0 0 800 610" aria-hidden="true">
+  <defs>
+    <pattern id={grain} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(17)">
+      <circle cx="3" cy="3" r="1.75" fill="var(--black)"/>
+    </pattern>
+    {id === 'verse' && <path id="swallow" d="M0 0Q-23 -30-63 -30Q-37 -22-21 -7L-30 -10Q-10 -1-4 11L-9 33 1 21 9 29 6 10Q21 -9 51 -14L38 -15 70 -25Q32 -26 0 0Z"/>}
+  </defs>
+  <g class="sundown">
+    {id === 'verse' ? (
+      <g>
+        <circle cx="537" cy="261" r="241" fill="var(--accent)"/>
+        <path fill={'url(#' + grain + ')'} d="M297 266Q298 63 501 24L338 186 394 155Z M735 123Q847 304 677 460L556 475Z"/>
+      </g>
+    ) : (
+      <path d="M534 30A192 192 0 1 1 330 302A174 174 0 0 0 534 30Z" fill="var(--accent)"/>
+    )}
+    <g fill="var(--paper)">
+      <path d="M217 145 550 110 432 133 465 129Z M509 98 820 11 655 71 677 57Z M672 175 815 132 832 168 735 163 758 158Z"/>
+      <path d="M122 240 362 228 552 246 679 225 996 221 851 252 357 260Z M195 274 619 267 775 273 485 281Z M268 316 709 302 673 314 794 329 303 326Z M343 345 503 351 408 356Z"/>
+    </g>
+    <path d="M54 235 229 182 252 191 367 140 409 169 440 169 495 211 508 204 606 236 231 233Z M528 251 655 201 684 208 750 185 786 200 923 139 1080 226 775 230Z" fill="var(--black)"/>
+    <path d="M258 192 367 140 315 193 360 167 330 197 397 171 367 206 396 196 351 226 153 231Z M618 222 655 201 640 218 750 185 684 225Z" fill="var(--milk)"/>
+    <path d="M-36 271 358 242 262 259 369 257 79 289Z M731 250 1151 238 1111 272 683 283 832 258 622 270Z M598 308 934 278 752 318 832 316 638 339Z" fill="var(--accent)"/>
+    <path d="M-108 344 235 267 134 305 326 279 195 335 510 287 301 357 339 416Z M580 428 1000 292 848 367 1031 333 649 510Z" fill={'url(#' + grain + ')'}/>
+    <path d="M-92 435 353 276 294 319 630 254 243 397 360 371 36 528Z M561 475 957 289 832 364 1188 246 538 566 696 451Z" fill="var(--ink)"/>
+    <path d="M-51 418 292 319 115 402 677 283 365 419 57 511 224 425Z M480 509 784 403 693 461 1127 297 571 552 598 528 425 590Z" fill="var(--accent)"/>
+    <path d="M14 471 169 424 80 473 376 366 103 504 161 465Z M646 491 900 417 785 467 864 443 674 535 739 488Z" fill="var(--paper)"/>
+  </g>
+  {id === 'verse' ? (
+    <g class="birds" fill="var(--ink)">
+      <use href="#swallow" transform="translate(350 74) rotate(-16) scale(.76)"/>
+      <use href="#swallow" transform="translate(243 102) rotate(10) scale(.4)"/>
+      <use href="#swallow" transform="translate(293 45) rotate(-23) scale(.28)"/>
+    </g>
+  ) : (
+    <g class="stars" fill="var(--ink)">
+      <path d="M464 30 473 81 507 91 466 100 446 148 448 102 413 92 451 82Z"/>
+      <path d="M387 1 389 31 409 35 387 40 374 63 378 39 360 35 379 29Z"/>
+      <path d="M385 99 387 115 400 118 385 120 378 134 380 120 367 117 380 114Z"/>
+    </g>
+  )}
+</svg>
+
+<style>
+  svg { overflow: visible; width: 100%; display: block; }
+  @media (max-width: 48rem) and (min-height: 32.01rem), (max-aspect-ratio: 4/5) {
+    .stars { translate: 18% -2%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-playing]) .birds { animation: fly calc(2 * var(--beat)) var(--attack); }
+    :global([data-playing]) .sundown { animation: rise var(--beat) var(--attack); }
+    :global([data-playing]) .stars { animation: glint var(--beat) var(--step) var(--attack); transform-origin: 54% 13%; }
+    @keyframes glint { from { scale: .45; } 56% { scale: 1.1; } }
+    @keyframes fly { from { translate: -13% 5%; } }
+    @keyframes rise { from { translate: 0 9%; } }
+  }
+</style>

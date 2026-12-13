@@ -1,0 +1,42 @@
+<svg viewBox="0 0 568 242" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <!-- 白色底层保证静止时显示完整原稿。重写时先减淡底层，再沿字母中线显墨。 -->
+  <defs fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+    <rect id="moyue-paper" width="568" height="242" fill="white" />
+    <mask id="moyue-m">
+      <use href="#moyue-paper" />
+      <path pathLength="1" stroke-dasharray="1.1 1.35" stroke-width="31" data-ms="297" d="M-9 193 C40 88 114 28 144 28 C182 25 115 136 125 109 C136 89 197 14 226 17 C259 16 160 111 169 138 Q178 155 244 84"/>
+    </mask>
+    <mask id="moyue-o">
+      <use href="#moyue-paper" />
+      <path pathLength="1" stroke-dasharray="1.1 1.35" stroke-width="29" data-ms="117" d="M248 63 C219 65 182 137 211 128 C234 125 283 59 255 67 C235 73 242 103 293 63"/>
+    </mask>
+    <mask id="moyue-y">
+      <use href="#moyue-paper" />
+      <path pathLength="1" stroke-dasharray="1.1 1.35" stroke-width="31" data-ms="132" d="M300 53 C259 104 255 152 334 61 Q281 145 176 187"/>
+    </mask>
+    <mask id="moyue-u">
+      <use href="#moyue-paper" />
+      <path pathLength="1" stroke-dasharray="1.1 1.35" stroke-width="29" data-ms="105" d="M381 39 C325 108 325 143 411 49 C367 107 379 122 434 62"/>
+    </mask>
+    <mask id="moyue-e">
+      <use href="#moyue-paper" />
+      <path pathLength="1" stroke-dasharray="1.1 1.35" stroke-width="28" data-ms="125" d="M405 84 C453 75 496 5 447 42 C398 78 393 153 559 30"/>
+    </mask>
+  </defs>
+  <path mask="url(#moyue-m)" d="M7 151C24 116 89 34 137 22C164 15 168 36 156 65C175 41 204 15 226 12C263 6 238 49 218 75C201 97 168 136 180 137C191 137 218 112 234 93C219 120 183 153 166 150C145 149 158 117 189 77C214 45 235 23 225 24C203 26 154 88 135 116C128 126 109 118 116 102C128 77 155 34 140 36C116 39 51 107 27 161C21 174 0 166 7 151Z"/>
+  <path mask="url(#moyue-o)" d="M249 60C264 55 274 65 270 79C262 116 207 157 194 127C184 105 217 71 239 67C233 73 205 103 211 116C218 130 257 90 256 74C256 68 244 78 252 82C260 86 276 80 286 67C274 91 237 103 235 81Q235 65 249 60Z" transform="translate(10)"/>
+  <path mask="url(#moyue-y)" d="M279 69Q295 53 299 63C300 66 285 82 277 99C268 118 298 95 323 63Q331 53 339 57Q346 59 338 69C313 106 277 155 201 178L196 174Q233 165 296 101C255 143 244 112 279 69Z" transform="translate(16)"/>
+  <path mask="url(#moyue-u)" d="M356 56Q369 41 375 47Q380 50 368 64C349 86 342 107 358 96Q375 86 401 51Q409 40 418 44Q426 47 414 59C381 100 386 108 420 77C395 109 361 126 379 86C328 141 313 108 356 56Z" transform="translate(16)"/>
+  <path mask="url(#moyue-e)" d="M413 77C435 73 470 29 453 37C433 44 402 98 432 91Q452 86 543 40C494 64 428 124 406 102C381 77 446 10 470 29Q493 53 413 83Z" transform="translate(26)"/>
+  <!-- 琴颈从 y 的末笔切入，穿到 u 的第二笔背后。 -->
+  <g transform="translate(204 183) rotate(-24)" fill="var(--accent, #174aea)">
+    <path class="streak" opacity="0" d="M-210 -10L-43 -25L-74 -17L96 -23L-35 -5L-27 -12Z M-149 14L58 11L-7 20Z"/>
+    <g class="guitar">
+      <path stroke="var(--paper, #f8f9fc)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" d="M-76 4C-69 -26 -39 -42 -9 -33C19 -25 20 -52 68 -34C75 -31 73 -27 62 -27Q35 -24 44 -9L334 -6L367 -14Q371 -15 375 -12L392 -5L369 -2L343 6L334 5L43 9C31 10 36 24 57 23C67 24 53 36 36 35C16 35 12 19 -7 30C-33 44 -84 37 -76 4Z"/>
+      <path fill="var(--paper, #f8f9fc)" d="M-61 16Q-27 -38 39 -24Q28 -19 31 -11L-23 -10L-24 10L22 11C-11 24 -21 -5 -61 16Z"/>
+      <path d="M343 -7l-2 -8 7 -2 2 8 M355 -9l-2 -8 7 -2 2 8 M367 -11l-2 -9 7 -2 2 10"/>
+      <path fill="var(--paper, #f8f9fc)" d="M-15 -7L-5 -7L-6 8H-16Z M6 -7L15 -7L14 8H5Z M29 -2L249 0L29 2Z"/>
+    </g>
+  </g>
+  <path mask="url(#moyue-u)" transform="translate(16)" d="M401 51Q409 40 418 44Q426 47 414 59C381 100 386 108 420 77C395 109 361 126 379 86Z" />
+</svg>

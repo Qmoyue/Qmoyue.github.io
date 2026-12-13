@@ -1,0 +1,14 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro'
+import BlogTitle from '../../components/BlogTitle.astro'
+import PostBrowser from '../../components/PostBrowser.vue'
+import { getPosts } from '../../lib/posts'
+
+const posts = await getPosts()
+---
+
+<SiteLayout title="Blog">
+  <PostBrowser client:load posts={posts.map(post => post.summary)}>
+    <BlogTitle />
+  </PostBrowser>
+</SiteLayout>

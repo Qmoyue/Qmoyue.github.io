@@ -1,0 +1,112 @@
+---
+interface Props { id: string; number: string }
+const { id, number } = Astro.props
+const peaks = id === 'verse' ? [1,.4,.72,.25] : id === 'chorus' ? [1,.84,.55,.98] : [.84,.44,.26,.12]
+const envelope = Array.from({ length: 80 }, (_, i) => {
+  const decay = (1 - (i % 10) / 10) ** 1.8
+  const level = peaks[Math.floor(i / 10) % 4]
+  const height = 1 + Math.round(20 * level * decay * (1 + .3 * Math.sin(i * 17)))
+  return `M${i * 5} -${height}v${2 * height}`
+}).join('')
+---
+
+{id !== 'intro' &&
+  <div class:list={['marker',id]} aria-hidden="true">
+    <b>{number}</b><span>{id}</span>
+    <svg viewBox="0 -26 400 52" preserveAspectRatio="none">
+      <path d={envelope} fill="none" stroke="currentColor" stroke-width="3" />
+    </svg>
+  </div>
+}
+<div class="wipe" aria-hidden="true">
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="var(--milk)">
+    <path d="M0 870 740 160 620 320 990 100 280 820 420 660 80 890 240 690Z"/>
+  </svg>
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="var(--accent)">
+    <path d="M0 860 740 110 520 400 1000 50 460 660 540 520 140 900 270 650Z"/>
+  </svg>
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <pattern id={'tone-' + id} width="5" height="8" patternUnits="userSpaceOnUse">
+        <rect width="5" height="8" fill="var(--black)"/>
+        <ellipse cx="2.5" cy="4" rx=".89" ry="1.45" fill="var(--milk)" opacity=".24"/>
+      </pattern>
+    </defs>
+    <path fill={'url(#tone-' + id + ')'} d="M0 830 710 100 630 250 980 60 300 810 410 670 120 840 250 630Z"/>
+  </svg>
+  <div class="count"><span>{number}</span></div>
+</div>
+
+<style>
+  .marker {
+    --key: var(--accent);
+    --label: var(--on-accent);
+    position: absolute;
+    inset: clamp(1.6rem, 5.7svh, 4.8rem) auto auto max(var(--gutter), 50% - 52rem);
+    translate: 0 -50%;
+    display: flex;
+    align-items: center;
+    transform: rotate(-3.5deg) skew(-7deg);
+    z-index: 2;
+    gap: .55em;
+    font: 700 clamp(1.075rem,1.7vw,1.75rem)/1 var(--display);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    pointer-events: none;
+  }
+  .chorus { --key: var(--on-accent); --label: var(--accent); }
+  b { background: var(--key); color: var(--label); padding: .07em .36em .14em; font-size: 1.46em; letter-spacing: -.015em; }
+  .marker svg { width: min(30vw, 19rem); height: 1.95em; color: var(--key); mask-image: linear-gradient(90deg,black 10%,transparent); }
+  .outro svg { width: min(24vw,14rem); }
+  .wipe { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-playing]) b { animation: hit var(--half) var(--attack); }
+    :global([data-playing]) .marker svg { animation: ring var(--beat) ease-out; }
+    @keyframes hit { from { scale: .8; } 44% { scale: 1.2; } }
+    @keyframes ring { 20% { scale: 1 1.62; } 52% { scale: 1 .7; } 78% { scale: 1 1.12; } }
+  }
+  /* 翻页先打出章节号，再顺着那一笔揭开新画面。触屏保留手指控制的原生位移。 */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-paged] [data-direction][data-playing]) .wipe {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: clip;
+    }
+    .wipe svg, .count {
+      transform: translateX(calc(110% * var(--direction)));
+      animation: pass var(--speed) cubic-bezier(.54,.04,.3,1) backwards;
+    }
+    /* 每层先画成单独的图，再仅移动整层，避免每帧重新裁切大面积多边形。 */
+    .wipe svg { position: absolute; inset: -20% -35%; width: 170%; height: 140%; }
+    .wipe svg:nth-child(2) { animation-duration: calc(var(--speed) * .89); }
+    .wipe svg:nth-child(3) { animation-duration: calc(var(--speed) * .8); }
+    .count {
+      position: relative;
+      width: 100%;
+      text-align: center;
+      font: 700 min(39vw,47svh)/.95 var(--display);
+      letter-spacing: -.045em;
+      color: var(--milk);
+      text-shadow: .035em .03em var(--accent), .062em .05em var(--black);
+      -webkit-text-stroke: .045em var(--black);
+      paint-order: stroke fill;
+      animation-duration: calc(var(--speed) * .78);
+    }
+    .count span { display: block; transform: translateY(-8%) rotate(-11deg) skewX(-17deg); }
+    @keyframes pass {
+      from { transform: translate(calc(-6% * var(--direction)), 4%); }
+      28% { transform: translate(0, 0); }
+      to { transform: translate(calc(95% * var(--direction)),calc(-53% * var(--direction))); }
+    }
+  }
+  @media (orientation: portrait) { .marker { top: 1.85rem; font-size: 1rem; } }
+  @media (max-height: 42rem) { .marker { top: 1.66rem; font-size: 1rem; } }
+  @media (max-height: 32rem) {
+    .marker { top: 1.04rem; font-size: .83rem; transform: skew(-7deg); }
+    .marker svg { width: min(22vw,10rem); }
+  }
+</style>

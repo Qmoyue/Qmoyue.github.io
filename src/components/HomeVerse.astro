@@ -1,0 +1,59 @@
+---
+import { profile } from '../site'
+import Cassette from './Cassette.astro'
+import InterestTape from './InterestTape.vue'
+import Riverbank from './Riverbank.astro'
+---
+
+<InterestTape client:visible items={profile.interests}>
+  <div class="bio" slot="bio">
+    <h2 id="verse-title" class="section-title">About me</h2>
+    <p lang="en">
+      <span>{profile.bio[0]}</span>
+      <span>{profile.bio[1]} <svg class="guitar" viewBox="0 0 56 44" aria-hidden="true">
+        <path fill="currentColor" d="M4 40Q-3 32 5 25C9 22 13 24 15 18Q18 11 29 13C23 14 21 19 26 20L44 6 44 3 55 0 52 8 48 9 30 24C27 28 33 29 36 25 34 34 27 31 23 36Q13 49 4 40Z"/>
+        <path d="m12 28 5 6m-1-10 5 6m-1-10 5 6" fill="none" stroke="var(--paper)" stroke-width="2.6"/>
+      </svg></span>
+    </p>
+  </div>
+  <Riverbank id="verse" slot="horizon" />
+  <Cassette slot="tape" />
+</InterestTape>
+
+<style>
+  .bio { grid-area: bio; position: relative; z-index: 1; }
+  .section-title { font-size: min(10.25vw, 14.5svh, 10rem); white-space: nowrap; }
+  p {
+    margin-top: clamp(1.4rem, 4svh, 3rem);
+    font-size: clamp(.97rem, min(1.64vw, 3.05svh), 1.62rem);
+    font-weight: 550;
+    line-height: 1.55;
+    letter-spacing: -.018em;
+  }
+  span { display: block; text-wrap: pretty; }
+  .guitar { height: 1em; margin-left: .1em; vertical-align: -.14em; color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-playing]) .section-title { animation: place var(--beat) var(--attack); }
+    :global([data-playing]) .section-title::after { transform-origin: left; animation: underline var(--half) var(--step) var(--attack) backwards; }
+    :global([data-playing]) .guitar { animation: ring var(--beat) var(--step) var(--attack); }
+    @keyframes ring { from { scale: .6; rotate: 22deg; } 54% { scale: 1.22; rotate: -13deg; } }
+    @keyframes place { from { translate: calc(-18% * var(--direction)) 4%; } 62% { translate: 2% -1%; } }
+    @keyframes underline { from { scale: 0 1; } }
+  }
+  @media (max-width:48rem) and (min-height:32.01rem), (max-aspect-ratio:4/5) {
+    .section-title { font-size: min(16vw, 9svh, 6.5rem); }
+    p { font-size: clamp(.92rem,min(4.06vw,2.46svh),1.38rem); line-height: 1.48; margin-top: min(2.35svh,1.25rem); }
+  }
+  @media (max-height:45rem) and (orientation: portrait) {
+    p { font-size: clamp(.9rem,4.05vw, 2.35svh); line-height: 1.32; margin-top: .85rem; }
+    .section-title { font-size: min(14vw, 8svh); }
+  }
+  @media (max-height:42rem) {
+    .section-title { font-size: min(13vw,9svh); }
+    p { font-size: clamp(.95rem, 2.55svh, 1.05rem); margin-top: .9rem; line-height: 1.32; }
+  }
+  @media (orientation: landscape) and (max-height:32rem) {
+    .section-title { font-size: 10.8svh; }
+    p { font-size: clamp(.86rem,2.4vw,.94rem); line-height: 1.18; margin-top: .63rem; }
+  }
+</style>

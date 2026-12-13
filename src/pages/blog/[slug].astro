@@ -1,0 +1,34 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import SiteLayout from '../../layouts/SiteLayout.astro'
+import ArticleOutline from '../../components/ArticleOutline.astro'
+import { getPosts } from '../../lib/posts'
+import '../../styles/reading.css'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  return posts.map(({ slug, summary, sections, hasTitle, Content }) => ({
+    params: { slug },
+    props: { summary, sections, hasTitle, Content },
+  }))
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { summary: post, sections, hasTitle, Content } = Astro.props
+---
+
+<SiteLayout title={post.title}>
+  <article class:list={['reader', { 'with-outline': sections.length > 0 }]}>
+    <header class="byline">
+      <a href="/blog/" aria-label="返回 Blog">← Blog</a>
+      {post.category && <span>{post.category}</span>}
+      {post.date && <time datetime={post.date}>{post.date}</time>}
+    </header>
+    {sections.length > 0 && <ArticleOutline sections={sections} />}
+    <div class="reading">
+      {!hasTitle && <h1>{post.title}</h1>}
+      <Content />
+      <footer><a href="/blog/">← Blog</a></footer>
+    </div>
+  </article>
+</SiteLayout>

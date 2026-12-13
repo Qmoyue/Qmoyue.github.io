@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="354" viewBox="0 0 1200 354" role="img" aria-labelledby="title desc">
+  <title id="title">ANON · Moyue</title>
+  <desc id="desc">黑胶唱片嵌入 ANON 的字母 O。六根琴弦从字后穿过，红色吉他线在右侧收笔。</desc>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="3" cy="3" r="1.4" fill="#faf6ec"/>
+    </pattern>
+    <path id="n" d="M0 201 1-2 58 0 120 111 111-4 166-10 166 194 111 200 50 92 54 198Z"/>
+    <g id="mark" fill-rule="evenodd">
+      <path d="M-7 207 52 3 126-6 177 197 115 202 109 165 57 171 48 206ZM67 127 105 120 89 40Z"/>
+      <use href="#n" x="183"/>
+      <circle cx="465" cy="96" r="105"/>
+      <use href="#n" x="583" y="-4"/>
+    </g>
+  </defs>
+
+  <path fill="#121216" d="M0 0H1200V354H0Z"/>
+  <path fill="url(#dots)" opacity=".38" d="M0 260 295 101 265 173 527 35 238 255 245 310 63 354H0ZM788 182 963 45 1021 97 1200 0V90L988 201Z"/>
+  <path fill="#ff2548" d="M0 289 242 187 220 207 640 61 570 124 1200 7 985 99 1198 51 893 202 984 154 485 298 556 252 164 340 243 294 21 354H0Z"/>
+  <path fill="#f8f5ed" d="M0 324 365 186 186 278 83 302 143 273ZM811 156 1112 15 1042 74 1140 43 920 170Z"/>
+  <g fill="none" stroke="#61616a" stroke-width="1" opacity=".8">
+    <path d="M-10 122C259 20 292 272 577 172S965 383 1220 153"/>
+    <path d="M-10 137C259 44 292 234 577 172S965 364 1220 135"/>
+    <path stroke="#ff2548" stroke-width="2" d="M-10 152C259 68 292 196 577 172S965 345 1220 117"/>
+    <path d="M-10 167C259 92 292 158 577 172S965 326 1220 99"/>
+    <path d="M-10 182C259 116 292 120 577 172S965 307 1220 81"/>
+    <path d="M-10 197C259 140 292 82 577 172S965 288 1220 63"/>
+  </g>
+
+  <g transform="translate(238 103) rotate(-5) skewX(-10)">
+    <use href="#mark" x="-9" y="11" fill="#121216" stroke="#121216" stroke-width="22"/>
+    <use href="#mark" fill="#f8f5ed" stroke="#121216" stroke-width="11" paint-order="stroke"/>
+    <g transform="translate(465 96)">
+      <circle r="91" fill="#121216"/>
+      <g stroke="#5c5961" stroke-width="1" fill="none"><circle r="48"/><circle r="52"/><circle r="56"/><circle r="60"/><circle r="64"/><circle r="68"/><circle r="72"/><circle r="76"/><circle r="80"/><circle r="84"/><circle r="88"/></g>
+      <path d="M-84-24A88 88 0 0 1-45-76L-24-38A45 45 0 0 0-42-14ZM84 24A88 88 0 0 1 45 76L24 38A45 45 0 0 0 42 14Z" fill="#fff" opacity=".18"/>
+      <circle r="42" fill="#ff2548"/>
+      <path d="M-6-24H22L1-3 14-5-18 29-6 5-22 10Z" fill="#121216"/>
+      <circle r="4.5" fill="#f8f5ed"/>
+    </g>
+    <path fill="#121216" d="M-68 177 100 113 73 137 247 71 107 144 129 126ZM551 101 711 16 671 46 801-15 619 85 645 63Z"/>
+    <path fill="#ff2548" d="M-102 200 102 119 60 153 201 94 36 180 64 154Z"/>
+    <path fill="#f8f5ed" stroke="#121216" stroke-width="7" paint-order="stroke" d="M753 26 769-16 779-10ZM762 32 812-10 820 0ZM770 37 803 28 800 39Z"/>
+  </g>
+
+  <g fill="#f8f5ed" transform="translate(35 24) scale(.19)">
+  <g transform="matrix(.964 -.065 -.105 1 33 55)">
+    <path fill-rule="evenodd" d="M -2 143 L 0 -2 39 -5 62 62 91 3 120 1 128 136 86 141 89 79 60 128 36 80 36 139 Z"/>
+    <path fill-rule="evenodd" d="M 132 65 Q 135 -1 186 1 C 232 -1 234 39 231 82 Q 228 144 178 144 Q 125 144 132 65 Z M 174 63 Q 169 108 181 107 Q 192 109 192 78 Q 198 35 186 36 Q 175 34 174 63 Z"/>
+    <path fill-rule="evenodd" d="M 221 -1 L 266 1 283 51 298 -7 343 -15 302 88 295 156 248 184 261 89 Z"/>
+    <path fill-rule="evenodd" d="M 342 1 L 380 -1 376 95 Q 377 114 390 105 Q 395 102 395 84 L 400 6 437 7 436 86 Q 435 149 378 141 Q 330 140 336 82 Z"/>
+    <path fill-rule="evenodd" d="M 448 2 L 539 -6 530 34 484 35 483 55 519 52 514 83 481 84 479 107 526 103 519 141 438 138 Z"/>
+    <path fill="#ff2548" d="M -7 149 L 86 139 78 144 160 139 132 145 237 139 185 151 194 148 69 157 78 154 5 163 Z"/>
+    <path fill="#121216" d="M 67 94 L 75 74 97 50 87 69 Z M 206 99 L 232 89 236 92 Z M 276 120 L 295 107 297 110 Z M 342 43 L 362 27 341 48 Z M 458 125 L 519 107 518 111 Z"/>
+  </g>
+  </g>
+  <path d="M87 350 376 305 357 316 597 277 554 292 728 262" fill="none" stroke="#ff2548" stroke-width="3"/>
+  <path d="M1208 308C1076 322 1010 231 1057 213 1102 196 1080 306 939 289" fill="none" stroke="#ff2548" stroke-width="7"/>
+  <g transform="translate(942 289) rotate(6)">
+    <path fill="#f8f5ed" d="M-122-3H-80V-10H-65V-15H-6V-8H6V8H-6V15H-65V10H-80V3H-122L-131 6-142 0-131-6Z"/>
+    <path fill="#121216" d="M-124-5H-120V5H-124ZM-81-5H-77V5H-81ZM-69-11H-65V11H-69ZM-19-12H-11V12H-19Z"/>
+    <path fill="#ff2548" d="M-61-11H-22V11H-61Z"/>
+    <path fill="#f8f5ed" d="M-56-7H-28L-56-3Z"/>
+  </g>
+  <g transform="translate(563 314) skewX(-8)" stroke="#ff2548" stroke-width="2.4">
+    <path d="M0 -14v28M4 -9v18M8 -5v10M12 -2v4M16 -7v14M20 -4v8M24 -2v4M28 -1v2M32 -4v8M36 -3v6M40 -2v4M44 -1v2M48 -10v20M52 -7v14M56 -4v8M60 -2v4M64 -5v10M68 -3v6M72 -2v4M76 -1v2M80 -19v38M84 -12v24M88 -7v14M92 -3v6M96 -8v16M100 -5v10M104 -3v6M108 -1v2M112 -3v6M116 -2v4M120 -1v2M124 -1v2M128 -3v6M132 -2v4M136 -1v2M140 0v0M144 -4v8M148 -3v6M152 -2v4M156 -1v2M160 -9v18M164 -6v12M168 -3v6"/>
+  </g>
+</svg>

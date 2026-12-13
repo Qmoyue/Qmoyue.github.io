@@ -1,0 +1,105 @@
+---
+import Signature from '../assets/moyue.svg'
+import { profile } from '../site'
+---
+
+<button type="button" class="autograph" disabled aria-label={`重播 ${profile.name} 签名动画`}>
+  <Signature />
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.autograph')!
+  const guides = button.querySelectorAll('mask use')
+  const letters = button.querySelectorAll<SVGPathElement>('mask path')
+  const mark = button.querySelector('svg')!
+  const guitar = mark.querySelector<SVGGElement>('.guitar')!
+  const streak = mark.querySelector<SVGPathElement>('.streak')!
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+  function stop() {
+    for (const animation of button.getAnimations({ subtree: true })) animation.cancel()
+  }
+
+  function sign(replay = false) {
+    if (reduced.matches) return
+    if (replay) stop()
+    else if (guitar.getAnimations().length) return
+
+    // 每个蒙版沿一笔的中线展开，保留原稿的粗细和字母之间的穿插。
+    let pen = 30
+    for (const stroke of letters) {
+      const duration = Number(stroke.dataset.ms)
+      stroke.animate(
+        { strokeDashoffset: [1.24, 0.06] },
+        { delay: pen, duration, fill: 'backwards' },
+      )
+      pen += duration
+    }
+
+    for (const guide of guides) {
+      guide.animate([
+        { opacity: 1 },
+        { opacity: .14, offset: .1 },
+        { opacity: .14, offset: .95 },
+        { opacity: 1 },
+      ], pen)
+    }
+
+    // 吉他先向左下回拉，再加速穿出 e。在最远处停 40ms，让重拍落得干脆。
+    const duration = 500
+    const drive = 270
+    const impact = pen + drive
+    const through = 'translate(44px, 8px) scale(1.05, 1.08)'
+    guitar.animate([{ opacity: 1 }, { opacity: 0, offset: .1 }, { opacity: 0 }], pen)
+    guitar.animate([
+      { opacity: 0, transform: 'translate(-56px, -10px) rotate(9deg) scale(.84)' },
+      { opacity: 1, transform: 'translate(-96px, -13px) rotate(6deg) scale(.8, .9)',
+        offset: .1, easing: 'ease-out' },
+      { transform: 'translate(-170px, -32px) rotate(3deg) scale(.74, .92)',
+        offset: .28, easing: 'cubic-bezier(.5,0,.8,.48)' },
+      { transform: through, offset: drive / duration },
+      { transform: through, offset: (drive + 40) / duration, easing: 'cubic-bezier(.17,.7,.3,1)' },
+      { transform: 'translateX(-10px)', offset: .8, easing: 'ease-out' },
+      { transform: 'none' },
+    ], { delay: pen, duration })
+
+    // 切线跟着琴颈掠过，冲击只带动签名，按钮的点击范围保持不动。
+    streak.animate([
+      { opacity: 0, transform: 'translateX(-105px) scaleX(.52)' },
+      { opacity: 1, transform: 'none', offset: .4 },
+      { opacity: 0, transform: 'translateX(85px) scaleX(.84)' },
+    ], { delay: impact - 60, duration: 150 })
+    mark.animate([
+      { transform: 'none' },
+      { transform: 'translate(4px, -2px)', offset: .2 },
+      { transform: 'translate(4px, -2px)', offset: .4, easing: 'ease-out' },
+      { transform: 'none' },
+    ], { delay: impact - 40, duration: 200 })
+  }
+
+  button.disabled = reduced.matches
+  button.addEventListener('click', () => sign(true))
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') sign()
+  })
+  button.addEventListener('focus', () => {
+    if (button.matches(':focus-visible')) sign()
+  })
+  reduced.addEventListener('change', () => {
+    button.disabled = reduced.matches
+    if (reduced.matches) stop()
+  })
+</script>
+
+<style>
+  .autograph {
+    width: clamp(6.6rem, 10.6vw, 8.6rem);
+    /* 让键盘焦点框包住冲出的琴头，原有导航间距不变。 */
+    box-sizing: content-box;
+    padding-right: .8rem;
+    margin-right: -.8rem;
+    outline-offset: 6px;
+  }
+  .autograph:disabled { cursor: default; color: var(--ink); opacity: 1; }
+  .autograph :global(svg) { display: block; width: 100%; overflow: visible; pointer-events: none; }
+</style>

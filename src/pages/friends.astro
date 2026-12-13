@@ -1,0 +1,16 @@
+---
+import { getImage } from 'astro:assets'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import FriendRecord from '../components/FriendRecord.vue'
+import { friends } from '../site/friends'
+
+// 唱片中央的头像最大约 200px。保留双倍像素，原图只用于构建。
+const links = await Promise.all(friends.map(async ({ avatar, ...friend }) => ({
+  ...friend,
+  avatar: avatar && (await getImage({ src: avatar, width: 416, format: 'webp', quality: 82 })).src,
+})))
+---
+
+<SiteLayout title="Friend">
+  <FriendRecord client:load friends={links} />
+</SiteLayout>

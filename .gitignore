@@ -1,0 +1,29 @@
+# Astro、pnpm 和本地预览
+node_modules/
+.pnpm-store/
+.astro/
+dist/
+.preview/
+.tmp/
+
+# 测试与诊断
+playwright-report/
+test-results/
+blob-report/
+coverage/
+*.log
+*.tsbuildinfo
+
+# 私有配置、编辑器和系统文件
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.bundle
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

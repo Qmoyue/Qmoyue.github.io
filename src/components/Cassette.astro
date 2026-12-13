@@ -1,0 +1,78 @@
+<svg class="cassette" aria-hidden="true" viewBox="0 0 660 490">
+  <defs>
+    <pattern id="tape-dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.7" fill="currentColor"/>
+    </pattern>
+    <pattern id="tape-rib" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0V5" stroke="#fff" opacity=".33" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <path fill="url(#tape-dots)" opacity=".55" d="M-35 413 577 16l-35 42 115-30-176 137 198 111-161 116 43-37-297 151 48-70-267 66 103-103Z"/>
+  <path d="M302 274C254 340 53 325 64 437S196 472 132 438 12 524-81 451" fill="none" stroke="var(--black)" stroke-width="8"/>
+  <path d="M461 233C522 448 733 272 654 155S581 190 713 127 909 96 1074 122" stroke="var(--black)" fill="none" stroke-width="9"/>
+  <g class="tape">
+    <rect x="51" y="75" width="559" height="354" rx="24" fill="var(--accent)"/>
+    <rect x="50" y="59" width="560" height="356" rx="20" fill="#0d0e14" stroke="#0d0e14" stroke-width="17"/>
+    <rect x="50" y="59" width="560" height="356" rx="20" fill="#191922" stroke="#f7f4ee" stroke-width="6"/>
+    <rect x="60" y="69" width="540" height="336" rx="14" fill="none" stroke="#555660" stroke-width="1.5"/>
+    <path fill="url(#tape-rib)" d="M61 105H599V326H61Z"/>
+    <rect x="76" y="81" width="508" height="253" rx="15" fill="#0c0c12" stroke="#0c0c12" stroke-width="5"/>
+    <rect x="81" y="86" width="498" height="241" rx="11" fill="#f7f4ee"/>
+    <path fill="#101016" d="M98 99h49v49H98zM163 115h367v1H163zm0 27h382v2H163z"/>
+    <text x="111" y="137" fill="#fff" font-size="39">A</text>
+    <g transform="translate(188,137) skewX(-16) rotate(-3)" fill="#111119">
+      <text font-size="49" letter-spacing="-2">MOYUE</text>
+      <path d="M-5 4 154-2 81 4 93 4-3 9Z" fill="var(--accent)"/>
+    </g>
+    <path d="M81 162H579V255H81Z M81 263H579V271H81Z M81 277H579V281H81Z" fill="var(--accent)"/>
+    <path fill="#0e0f15" d="M555 95l-12 29 24-3-41 38 13-27-25 3Z"/>
+    <rect x="134" y="163" width="392" height="111" rx="55.5" fill="#111119" stroke="#f7f4ee" stroke-width="3"/>
+    <rect x="143" y="172" width="374" height="93" rx="46.5" fill="#242530" stroke="#4d4d5a" stroke-width="1.5"/>
+    <rect x="243" y="188" width="174" height="61" rx="8" fill="#ababb2" stroke="#080812" stroke-width="4"/>
+    <path fill="#16161d" d="M244 196Q244 190 251 190H307Q316 218 307 247H251Q244 247 244 241Z M415 196Q415 190 409 190H376Q367 218 376 247H409Q415 247 415 241Z"/>
+    <path fill="#fff" opacity=".22" d="M285 190h19l-34 57h-19zm88 0h7l-34 57h-7Z"/>
+    {Array.from({ length: 17 }, (_, i) =>
+      <path d={`M${250 + i * 10} 252v${i % 4 ? 4 : 8}`} stroke="#b9bac0" />
+    )}
+    {[192, 468].map(x =>
+      <g transform={`translate(${x} 218)`}>
+        <circle r="40" fill="#090910"/>
+        <g class="wheel" fill="#eeede7">
+          <circle r="33"/>
+          <circle r="24" fill="#101016"/>
+          {Array.from({ length: 6 }, (_, tooth) =>
+            <g transform={`rotate(${tooth * 60})`}>
+              <path d="M-5-26H5L4-16H-4Z"/>
+              <circle fill="#4a4950" r="2" cy="-28"/>
+            </g>
+          )}
+        </g>
+      </g>
+    )}
+    <path d="M100 302h264m9 0h35m5 0h7" stroke="#111117" stroke-width="2"/>
+    <text x="452" y="314" fill="#121219" font-size="30" letter-spacing="1">C — 60</text>
+    <path d="M109 408 135 347Q137 342 143 342H517Q523 342 525 347L551 408" fill="#0e0f14" stroke="#75757d" stroke-width="2"/>
+    <path fill="url(#tape-rib)" d="M140 352H520L537 404H123Z"/>
+    {[174, 249, 411, 486].map((x,i) =>
+      <circle cx={x} cy={i === 0 || i === 3 ? 388 : 374} r={i === 0 || i === 3 ? 14 : 11} fill="#0b0d12" stroke="#8b8c90" stroke-width="2"/>
+    )}
+    {[[75,83],[585,83],[75,391],[585,391],[330,373]].map(([x,y]) =>
+      <g transform={`translate(${x} ${y}) rotate(28)`}>
+        <circle r="10" fill="#aeaeb1" stroke="#0c0d14" stroke-width="3"/>
+        <path d="M-5 0H5M0-5V5" stroke="#15151c" stroke-width="2.5"/>
+      </g>
+    )}
+  </g>
+</svg>
+
+<style>
+  .cassette { width: 100%; overflow: visible; display: block; font-family: var(--display); font-weight: 700; }
+  .tape { transform: rotate(9deg); transform-origin: 50% 50%; }
+  .wheel { transform: rotate(var(--reel, 0deg)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wheel { transition: transform calc(1.6 * var(--beat)) var(--attack); }
+    :global([data-playing]) .wheel { animation: wind calc(2 * var(--beat)) cubic-bezier(.19,.61,.28,1); }
+    @keyframes wind { from { rotate: -232deg; } }
+  }
+</style>

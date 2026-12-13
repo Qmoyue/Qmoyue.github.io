@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets'
+import avatar from '../assets/avatar.jpg'
+---
+
+<div class="portrait">
+  <svg class="rim" viewBox="-110 -110 220 220" aria-hidden="true">
+    <defs>
+      <pattern id="intro-dots" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+        <circle cx="1.6" cy="1.6" r="1" fill="currentColor"/>
+      </pattern>
+    </defs>
+    <path fill="url(#intro-dots)" d="M-235 107-99-23-129-32 32-112 19-95 166-126 53 1 114 48-27 95-187 151-126 89Z"/>
+    <g class="wings">
+      <path fill="currentColor" d="M-272 125-135 58-182 57 87-81 152-99 67-30 133-44-144 108-111 76Z"/>
+      <path fill="var(--accent)" d="M-354 155-121 41-188 66-54-8 52-74 28-64 151-125 67-41 138-62-190 141-142 84Z"/>
+      <path fill="var(--paper)" d="M-231 113-26 4-105 59 119-95-12 13-179 115-126 72Z"/>
+      <path fill="currentColor" d="M-262 141-39 12-98 52 29-1-213 152-122 85Z"/>
+      <path fill="var(--accent)" d="M-232 164-83 70-109 94-50 62ZM-198 60-132 20-144 35ZM16-109 101-152 57-110Z"/>
+    </g>
+    <circle r="110" fill="var(--paper)"/>
+    <g class="groove" fill="none" stroke="currentColor">
+      <circle r="118" stroke-width="6" stroke-dasharray="1.1 4.86" opacity=".46" />
+      <circle r="125" stroke-width=".85" stroke-dasharray="184 51 133 154 202 72" opacity=".33" />
+      <path d="M-98 78A125 125 0 0 0 35 120" stroke-width="4" stroke="var(--accent)"/>
+    </g>
+    <path fill="var(--accent)" d="M-61 -90.4 A109 109 0 0 1 105.3 28.2 L101.9 18 A103.5 103.5 0 0 0 -51.7 -89.6Z"/>
+    <path fill="currentColor" d="M88.2 64.1 A109 109 0 0 1 -95.3 -52.8 L-94.6 -42.1 A103.5 103.5 0 0 0 79.3 66.5Z"/>
+  </svg>
+  <svg class="stamp" viewBox="0 0 126 104" aria-hidden="true">
+    <path fill="var(--accent)" d="M5 88 72 42l-8 19zm-5 12 54-39-4 12z"/>
+    <path fill="var(--ink)" stroke="var(--paper)" stroke-width="6" paint-order="stroke" d="M79 2 85 30 119 21 91 47 102 74 74 60 45 91 57 55 22 50 62 34Z"/>
+    <path fill="var(--paper)" d="m77 18 2 20 21-7-16 14 8 16-19-9-18 22 11-24-22-2 24-9Z"/>
+    <path fill="var(--accent)" d="m69 41 6-13 1 13 14-5-10 9 5 10-13-6-9 10 5-13-12-1Z"/>
+  </svg>
+  <Image
+    src={avatar} alt="" width={320} height={320}
+    widths={[192, 240, 320, 360, 480, 640]}
+    sizes="(min-width: 32.01rem) and (max-height: 32rem) min(27vw, 50svh),
+      (max-width: 44rem) and (max-height: 40rem) min(44vw, 25svh),
+      (max-width: 44rem) or (max-aspect-ratio: 4/5) clamp(10rem, min(48vw, 27.5svh), 19.5rem),
+      clamp(13.4rem, min(26vw, 42svh), 22rem)"
+    format="webp" priority
+  />
+</div>
+
+<style>
+  .portrait {
+    position: relative;
+    isolation: isolate;
+    width: clamp(13.4rem, min(26vw, 42svh), 22rem);
+    aspect-ratio: 1;
+  }
+  .rim {
+    position: absolute;
+    overflow: visible;
+    z-index: -1;
+    inset: -5%;
+    width: 110%;
+    pointer-events: none;
+  }
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 50%;
+    outline: solid 2px var(--paper);
+  }
+  .stamp {
+    position: absolute;
+    width: 29%;
+    transition: transform 280ms cubic-bezier(.2,.82,.3,1.5);
+    left: -10.5%;
+    top: 6%;
+    pointer-events: none;
+  }
+
+  .groove { transform-origin: 0 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-playing]) .wings { animation: pick var(--beat) var(--attack); }
+    :global([data-playing]) .groove { animation: turn calc(2 * var(--beat)) var(--attack); }
+    @keyframes pick {
+      from { translate: -42% 22%; opacity: .1; }
+      58% { translate: 4% -3%; }
+      to { translate: 0; opacity: 1; }
+    }
+    @keyframes turn { from { rotate: -56deg; } }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portrait:hover .stamp { transform: translate(-6%, -7%) rotate(-13deg) scale(1.1); }
+    .groove { transition: transform var(--beat) var(--attack); }
+    .portrait:hover .groove { transform: rotate(22deg); }
+  }
+  @media (max-width: 44rem), (max-aspect-ratio: 4/5) {
+    .portrait { width: clamp(10rem, min(48vw, 27.5svh), 19.5rem); }
+    .wings { transform: scale(.89); }
+  }
+  @media (max-width: 44rem) and (max-height: 40rem) {
+    .portrait { width: min(44vw, 25svh); }
+  }
+  @media (min-width: 32.01rem) and (max-height: 32rem) {
+    .portrait { width: min(27vw, 50svh); }
+  }
+</style>

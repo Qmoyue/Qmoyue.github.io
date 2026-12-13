@@ -1,0 +1,121 @@
+---
+const strings = Array.from({ length: 7 }, (_, i) => `M${175 + i * 25} 113L${193 + i * 19} 304`).join('')
+---
+
+<!-- 封套和大海报共用一份线稿，所有图形只输出到 HTML。 -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <pattern id="art-grille" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <path fill="#101016" d="M0 0H9V9H0Z" stroke="none"/>
+      <path d="M0 2H9" stroke="#f7f4ee" stroke-width="1.5"/>
+    </pattern>
+    <path id="art-glint" d="M0-38 7-8 27 0 6 5 0 38-6 6-27 0-6-7Z" stroke-width="4"/>
+    <g id="sleeve-mic" stroke="#101016" stroke-width="7" fill="#f7f4ee" stroke-linejoin="round">
+      <path d="M139 337C10 451 43 233 131 353S339 285 447 336" fill="none" stroke-width="12"/>
+      <g transform="translate(243 213) rotate(49)">
+        <path d="M-21 116H21V153H-21Z" fill="var(--accent)"/>
+        <path d="M-50-58H50L33 123H-33Z" fill="#101016" stroke="#f7f4ee" stroke-width="13"/>
+        <path d="M-50-58H50L33 123H-33Z" fill="#101016"/>
+        <path d="M-35-24H-20L-25 105ZM-26-40H34L33-31H-25Z" stroke="none"/>
+        <rect x="-9" y="1" width="19" height="51" rx="9" fill="var(--accent)" stroke="#f7f4ee" stroke-width="3"/>
+        <circle cy="-123" r="83" stroke-width="11"/>
+        <circle cy="-123" r="74" fill="url(#art-grille)"/>
+        <path d="M-61-136Q-55-173-10-184Z" stroke="none"/>
+        <rect x="-90" y="-130" width="180" height="20" rx="8" fill="var(--accent)"/>
+        <path d="M-40-45H40L35-29H-35Z"/>
+      </g>
+      <path fill="var(--accent)" d="M400 49 432-6 459 15ZM423 65 488 37 491 69ZM418 93 481 105 464 130Z"/>
+      <use href="#art-glint" x="189" y="96"/>
+    </g>
+
+    <g id="sleeve-lyre" stroke="#101016" stroke-width="7" fill="#f7f4ee" stroke-linejoin="round" transform="rotate(14 250 200)">
+      <path d="M208 343Q56 273 121 117L83 27 199 73 158 131Q110 272 248 294Q371 277 344 127L300 66 409 24 378 109Q457 257 297 343Z" fill="#101016" stroke="#f7f4ee" stroke-width="16"/>
+      <path d="M208 343Q56 273 121 117L83 27 199 73 158 131Q110 272 248 294Q371 277 344 127L300 66 409 24 378 109Q457 257 297 343Z" fill="#101016"/>
+      <path d="M112 74Q251 115 387 66L363 102 250 139 118 102Z"/>
+      <g stroke-width="4">
+        <path d={strings} stroke="#f7f4ee" stroke-width="9"/>
+        <path d={strings}/>
+      </g>
+      <path d="M167 292 95 264 50 155 86 177 43 70 144 167 132 219ZM340 286 389 175 472 80 428 180 464 157 415 260Z"/>
+      <path d="M138 258 75 125 127 183ZM388 225 443 130 406 231Z" fill="var(--accent)" stroke-width="3"/>
+      <path d="M145 291 252 256 354 288 312 345 195 352Z"/>
+      <path d="M253 234 301 310 250 388 201 320Z" fill="var(--accent)"/>
+      <use href="#art-glint" x="250" y="311"/>
+      <use href="#art-glint" x="249" y="62"/>
+    </g>
+
+    <g id="sleeve-tree" stroke="#101016" stroke-width="7" fill="#f7f4ee" stroke-linejoin="round" transform="rotate(-8 250 200)">
+      <circle cx="250" cy="190" r="154" fill="#101016" stroke="#f7f4ee" stroke-width="20"/>
+      <circle cx="250" cy="190" r="154" fill="url(#art-grille)"/>
+      <circle cx="250" cy="190" r="139" fill="#101016" stroke="var(--accent)" stroke-width="6"/>
+      <path d="M32 376 149 306 198 300 230 254 218 182 145 145 56 140 125 123 73 70 169 119 134 32 194 112 226 131 214 90 236 61 225 5 259 67 249 100 263 132 286 107 306 30 309 89 371 45 323 115 425 81 329 145 286 154 273 195 282 253 328 290 378 298 474 355 350 324 408 391 297 326 260 300 237 381 225 311 136 387 166 328Z"/>
+      <path d="M248 289 262 173 283 142 343 116 272 138 244 174 248 235 187 320Z" fill="var(--accent)" stroke="none"/>
+      <path d="M128 209 178 176 215 187 182 191 148 220ZM285 205 327 178 397 171 373 186 346 191 355 208 335 199Z" stroke="none"/>
+      <use href="#art-glint" x="249" y="197"/>
+      <use href="#art-glint" x="367" y="81"/>
+      <use href="#art-glint" x="95" y="246"/>
+    </g>
+
+    <g id="sleeve-amp" stroke="#101016" stroke-width="7" fill="#f7f4ee" stroke-linejoin="round" transform="rotate(-14 250 200)">
+      <path d="M184 95V58Q184 41 199 41H301Q316 41 316 58V98" fill="none" stroke-width="21"/>
+      <rect x="64" y="75" width="375" height="253" rx="17" fill="#101016" stroke="#f7f4ee" stroke-width="17"/>
+      <rect x="64" y="75" width="375" height="253" rx="17" fill="#101016"/>
+      <rect x="78" y="90" width="345" height="55" rx="6"/>
+      <rect x="81" y="149" width="340" height="165" fill="url(#art-grille)" stroke="#f7f4ee" stroke-width="3"/>
+      {[113,155,197,239,281].map(x => <circle cx={x} cy="117" r="10" fill="var(--accent)"/>)}
+      <path d="M342 105H395V128H342Z" fill="var(--accent)"/>
+      <path d="M284 122 186 234H242L181 353 337 199H274L341 140Z" fill="var(--accent)" stroke="#f7f4ee" stroke-width="13"/>
+      <path d="M304 120 186 234H242L181 353 337 199H274L341 140Z" fill="var(--accent)" stroke-width="5"/>
+      <path d="M110 117C26 113 57 256-14 233" stroke-width="12" fill="none"/>
+      <path d="M446 165 499 129 509 154ZM455 188 521 178 518 205ZM451 215 501 229 484 251Z" fill="var(--accent)"/>
+      <use href="#art-glint" x="106" y="288"/>
+    </g>
+
+    <!-- 月面、斜切的城市和远处海平线。 -->
+    <g id="sleeve-moon" stroke="#101016" stroke-width="7" fill="#f7f4ee" stroke-linejoin="round" transform="rotate(-13 250 200)">
+      <circle cx="250" cy="198" r="167" stroke="#f7f4ee" stroke-width="20" fill="#101016"/>
+      <circle cx="250" cy="198" r="165" fill="#101016"/>
+      <circle cx="255" cy="181" r="135" stroke="none"/>
+      <path d="M163 80Q113 222 224 280L313 282Q201 309 150 242T163 80" fill="url(#art-grille)" stroke="none"/>
+      <path d="M81 263 124 251 125 224 152 224 152 236 170 237V202H195V179H211V111H217V178H232V213H255V230H280V186H305V151H309V185H317V233H343V210H368V247H410V286H91Z" fill="#101016"/>
+      <path d="M96 270H404L372 315 250 360 135 318Z" fill="var(--accent)" stroke="none"/>
+      <path d="M64 265H439M118 285H203M260 287H410M195 311H379M152 327H242" fill="none" stroke-width="6"/>
+      <path d="M116 280 169 286 266 280ZM225 299 337 296 345 301ZM237 319 332 315 261 325Z" stroke="none"/>
+      <ellipse cx="257" cy="162" rx="233" ry="47" fill="none" stroke="#f7f4ee" stroke-width="14" transform="rotate(-18 257 162)"/>
+      <ellipse cx="257" cy="162" rx="233" ry="47" fill="none" stroke-width="6" transform="rotate(-18 257 162)"/>
+      <circle cx="372" cy="87" r="29" fill="var(--accent)" stroke-width="5"/>
+      <use href="#art-glint" x="122" y="150"/>
+      <use href="#art-glint" x="327" y="262"/>
+    </g>
+
+    <g id="sleeve-heart" stroke="#101016" stroke-width="7" fill="#f7f4ee" stroke-linejoin="round" transform="rotate(-12 250 200)">
+      <path d="M250 376 87 217C-13 111 124 -23 227 61L258 91 289 61C398 -23 518 121 409 227Z" fill="#101016" stroke="#f7f4ee" stroke-width="26"/>
+      <path d="M250 376 87 217C-13 111 124 -23 227 61L258 91 289 61C398 -23 518 121 409 227Z" fill="var(--accent)" stroke-width="11"/>
+      <path d="M250 352 125 221 367 95Q443 60 422 152Q421 186 389 216Z" fill="url(#art-grille)" stroke="none"/>
+      <path d="M99 142Q97 66 175 67L211 85Q159 72 139 117L143 89Z" stroke="none"/>
+      <path d="M266 83 221 177 260 160 226 260 311 124 269 140 290 64Z" fill="#101016" stroke-width="3"/>
+      <g transform="rotate(13 253 214)">
+        <path d="M88 187 409 164 382 237 107 258Z" />
+        <path d="M137 185 149 252M180 181 187 251M220 178 224 248M260 175 264 245M300 174 300 244M340 172 338 242M375 167 373 238" stroke-width="3.5"/>
+        <path d="M123 185 148 183 154 219 131 222ZM167 182 192 181 196 216 174 218ZM247 176 274 174 274 210 250 213ZM287 174 311 172 309 208 288 210ZM328 170 350 168 349 206 326 207Z" fill="#101016" stroke="none"/>
+      </g>
+      <path d="M90 68 43 17 41 51ZM67 93 4 71 11 103ZM395 274Q361 315 370 337A24 24 0 0 0 417 329Q419 309 395 274Z"/>
+      <use href="#art-glint" x="381" y="78"/>
+      <use href="#art-glint" x="140" y="277"/>
+    </g>
+
+    <g id="sleeve-pendant" stroke="#101016" stroke-width="7" fill="#f7f4ee" stroke-linejoin="round" transform="rotate(13 250 200)">
+      <path d="M5 40Q258 25 253 158Q282 49 465 6" stroke="#f7f4ee" stroke-width="21" fill="none"/>
+      <path d="M5 40Q258 25 253 158Q282 49 465 6" stroke-width="13" fill="none" stroke-dasharray="10 2"/>
+      <circle cx="253" cy="114" r="35" fill="none" stroke-width="15"/>
+      <path d="M251 108 367 216 249 386 137 216Z" fill="#101016" stroke="#f7f4ee" stroke-width="17"/>
+      <path d="M251 108 367 216 249 386 137 216Z" fill="var(--accent)" stroke-width="11"/>
+      <path d="M251 108 218 209 137 216ZM367 216 294 220 249 386Z"/>
+      <path d="M249 386 218 209 291 221 251 108" fill="none"/>
+      <path d="M249 386 218 209 137 216ZM291 221 367 216 297 190Z" fill="#101016"/>
+      <path d="M207 162 186 212 208 272 177 221 111 209 174 201Z" stroke-width="3"/>
+      <use href="#art-glint" x="374" y="151"/>
+      <use href="#art-glint" x="154" y="299"/>
+    </g>
+  </defs>
+</svg>

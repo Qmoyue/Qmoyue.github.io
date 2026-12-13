@@ -1,0 +1,50 @@
+---
+import TrackSeam from './TrackSeam.astro'
+
+interface Props { id: string; number: string }
+const { id, number } = Astro.props
+---
+
+<section id={id} aria-labelledby={id + '-title'} tabindex="-1">
+  <div class="track">
+    <TrackSeam id={id} number={number} />
+    <slot />
+  </div>
+</section>
+
+<style>
+  section {
+    position: relative;
+    isolation: isolate;
+    outline: none;
+    --direction: 1;
+    --space: calc(100svh - var(--header));
+  }
+  :global(html[data-paged]) section { scroll-snap-align: start; scroll-snap-stop: always; }
+  section[data-direction="up"] { --direction: -1; }
+  .track {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: var(--space);
+  }
+  section:not(#intro) .track {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-items: center;
+    padding: clamp(4.5rem, 10svh, 7.6rem) max(var(--gutter), 50% - 52rem) clamp(3.6rem, 8svh, 6rem);
+  }
+  #chorus { color: var(--on-accent); background: var(--accent); }
+  @media (max-width: 48rem), (max-aspect-ratio: 4/5) {
+    section:not(#intro) .track { padding-block: 4.2rem 2rem; }
+  }
+  @media (max-height: 48.5rem) and (orientation: portrait) {
+    section:not(#intro) .track { padding-block: 3.85rem 1.65rem; }
+  }
+  @media (max-height: 42rem) {
+    section:not(#intro) .track { padding-block: 3.25rem 1.75rem; }
+  }
+  @media (orientation: landscape) and (max-height: 32rem) {
+    section:not(#intro) .track { padding-block: 2.65rem 1rem; }
+  }
+</style>
