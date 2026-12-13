@@ -5,6 +5,7 @@ import jsnow from '../assets/friends/jsnow.jpg'
 import snowcat from '../assets/friends/snowcat.jpg'
 import duxing from '../assets/friends/duxing.jpg'
 import maxton from '../assets/friends/maxton.jpg'
+import amour from '../assets/friends/amour.jpg'
 
 export interface Friend<Avatar = { src: string; srcset: string }> {
   name: string
@@ -21,4 +22,5 @@ export const friends: Friend<ImageMetadata>[] = [
   { name: 'snowcat', url: 'https://www.sadsnowcat.com/', avatar: snowcat, signature: '为了没有泪水的明天' },
   { name: 'duxing', url: 'https://s0lowalker.github.io/', avatar: duxing, signature: '世界既不黑也不白，而是一道精致的灰' },
   { name: 'Maxton‘s Blog', url: 'https://zh.maxtonniu.com/', avatar: maxton, signature: 'Attention Is All You Need.' },
+  { name: 'AMOUR', url: 'https://changee25.github.io/', avatar: amour, signature: '雾失楼台，月迷津渡' },
 ]
