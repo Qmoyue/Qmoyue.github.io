@@ -1,0 +1,263 @@
+---
+interface Props { quiet?: boolean }
+const { quiet } = Astro.props
+---
+
+<theme-ripple hidden aria-hidden="true" data-quiet={quiet}>
+  {(['day', 'night'] as const).map(side =>
+    <svg class={side} viewBox="0 0 200 200">
+      <defs>
+        <pattern id={`print-${side}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+          <circle cx="2" cy="2" r="1.55"/>
+        </pattern>
+      </defs>
+      <circle cx="100" cy="100" r="97" fill="#0b0c14"/>
+      <g fill="none" stroke="#fbf7ec">
+        <circle cx="100" cy="100" r="93" stroke="var(--label)" stroke-width="3" stroke-dasharray="133 16 21 122" transform="rotate(11 100 100)"/>
+        <circle cx="100" cy="100" r="86" opacity=".28"/>
+        <circle cx="100" cy="100" r="77" opacity=".36"/>
+        <path d="M20 85A81 81 0 0 1 73 24M177 126A81 81 0 0 1 110 181" stroke-width="4" stroke-dasharray="1.5 4"/>
+      </g>
+      <circle cx="100" cy="100" r="68" fill="var(--surface)"/>
+      {side === 'night' ?
+        <g>
+          <path d="M2 164 68 102 45 134 103 114 12 182 40 146Z"/>
+          <defs>
+            <path id="ripple-moon" d="M122 20C65 21 26 56 31 111L45 100 33 123C55 187 158 173 172 86Q131 133 95 107L105 107C70 85 78 46 122 20Z"/>
+          </defs>
+          <use href="#ripple-moon" x="6" y="8"/>
+          <use href="#ripple-moon" fill="#f7f4ee"/>
+          <path fill="url(#print-night)" d="M56 142 102 119 84 136 143 117Q99 165 56 142Z"/>
+          <path fill="var(--surface)" d="M4 161 76 117 51 139 78 128 29 164 41 148Z"/>
+          <path fill="#f7f4ee" stroke="var(--surface)" stroke-width="6" stroke-miterlimit="7" paint-order="stroke" d="M137 27 141 53 186 35 148 68 159 91 130 80 105 101 115 75 89 71 120 57Z"/>
+          <path d="M135 43 137 60 162 50 141 68 148 81 129 74 116 86 122 71 106 70 125 61Z"/>
+        </g>
+        : <g>
+          <g fill="#101526" stroke="var(--surface)" stroke-width="4" stroke-miterlimit="7" paint-order="stroke">
+            <path id="ripple-rays" d="M9 151 55 107 22 105 63 88 39 55 77 68 84 16 103 59 136 32 126 59 191 26 142 83 174 77 137 105 167 131 125 126 120 178 93 141 61 172 69 131 10 167 39 134Z"/>
+          </g>
+          <use href="#ripple-rays" x="-4" y="-5"/>
+          <path fill="var(--surface)" d="M27 146 59 116 54 129ZM131 76 165 50 139 76Z"/>
+          <path fill="#101526" d="M67 108C68 62 137 53 137 95 137 142 67 152 67 108Z"/>
+          <path fill="var(--surface)" d="M64 102C66 56 132 49 132 92 132 134 63 147 64 102Z"/>
+          <path fill="url(#print-day)" d="M69 117 121 88 101 109 131 98C126 130 82 142 69 117Z"/>
+        </g>}
+    </svg>
+  )}
+</theme-ripple>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+  class ThemeRipple extends HTMLElement {
+    private playing?: ViewTransition
+
+    play(apply: () => void) {
+      const supported = typeof document.startViewTransition === 'function'
+        && 'registerProperty' in CSS && CSS.supports('selector(:active-view-transition)')
+      if (!supported || reduced.matches || this.playing) {
+        this.playing?.skipTransition()
+        apply()
+        return
+      }
+
+      // 唱机进场的最后一帧和截图相撞时，Chromium 偶尔会放弃转场。
+      // 只收住唱机上一次性的入场动画，用户拨动唱片的位移仍可继续。
+      const sleeve = document.querySelector('[data-settle-before-theme]')
+      for (const animation of sleeve?.getAnimations({ subtree: true }) ?? []) {
+        if (animation instanceof CSSAnimation && animation.effect?.getTiming().iterations === 1) animation.finish()
+      }
+
+      const root = document.documentElement
+      const transition = document.startViewTransition(() => {
+        apply()
+        root.setAttribute('data-rippling', '')
+      })
+      this.playing = transition
+      // 第一帧之前连按会让 ready 被拒绝，配色更新和 finished 仍会执行。
+      transition.ready.catch(() => {})
+
+      // 用户已经在翻页、选曲或搜索时，立即让出旧画面。连按日月键由上面的分支接手。
+      const controls = new AbortController()
+      const options = { signal: controls.signal, passive: true, capture: true }
+      const stop = () => transition.skipTransition()
+      const onInput = (event: Event) => {
+        const onSwitch = event.target instanceof Element && event.target.closest('#theme-switch')
+        if (onSwitch && (!(event instanceof KeyboardEvent) || event.key === 'Enter' || event.key === ' ')) return
+        stop()
+      }
+      window.addEventListener('pointerdown', onInput, options)
+      window.addEventListener('keydown', onInput, options)
+      for (const event of ['scroll', 'wheel', 'resize', 'pagehide']) window.addEventListener(event, stop, options)
+      reduced.addEventListener('change', stop, options)
+
+      const finish = () => {
+        controls.abort()
+        root.removeAttribute('data-rippling')
+        this.playing = undefined
+      }
+      transition.finished.then(finish, finish)
+    }
+  }
+  customElements.define('theme-ripple', ThemeRipple)
+</script>
+
+<style is:global>
+  /* 半径只在转场图层里变化，正文和页面布局不参与逐帧计算。 */
+  @property --ripple-radius {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* 短页在横竖屏之间来回切换时，WebKit 也需要两个方向的滚动方式保持稳定。 */
+    :root {
+      overflow: hidden scroll;
+      --record-size: clamp(7rem, 32vmin, 13rem);
+      --ripple-time: calc(var(--beat) * 13 / 8);
+      --defocus: clamp(3px, .65vmin, 5px);
+    }
+    :root:has(theme-ripple[data-quiet]) {
+      --record-size: clamp(5.25rem, 22vmin, 8.5rem);
+      --ripple-time: calc(var(--beat) * 9 / 8);
+      --defocus: 2px;
+    }
+
+    /* 截图前只裁掉容器在页面上的绘制。两面各自取样，转场图层不受父级裁剪。 */
+    :root:active-view-transition:not([data-rippling]) theme-ripple {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+    theme-ripple svg {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: var(--record-size);
+      fill: var(--label);
+    }
+    theme-ripple .day {
+      view-transition-name: record-day;
+      --surface: var(--day-paper);
+      --label: var(--day-accent);
+    }
+    theme-ripple .night {
+      view-transition-name: record-night;
+      --surface: var(--night-paper);
+      --label: var(--night-accent);
+    }
+    :root[data-rippling] {
+      view-transition-name: none;
+      --color-fade: 0ms;
+      --ripple-reach: calc(hypot(50vw, 50dvh) + 32px);
+      --ripple-blend: clamp(12px, 2.5vmin, 28px);
+      --previous: var(--day-paper);
+      --turn: 180deg;
+    }
+    :root[data-rippling][data-theme="light"] {
+      --previous: var(--night-paper);
+      --turn: -180deg;
+    }
+    [data-rippling]::view-transition { pointer-events: none; }
+    [data-rippling]::view-transition-group(root) {
+      background: var(--previous);
+      mask-image: radial-gradient(circle at center,
+        transparent calc(var(--ripple-radius) - var(--ripple-blend)), #000 var(--ripple-radius));
+      animation: ripple var(--ripple-time) both;
+    }
+    [data-rippling]::view-transition-old(root) {
+      animation: focus var(--ripple-time) both;
+      mix-blend-mode: normal;
+    }
+    /* Firefox 单独遮罩旧页面会漏出矩形色块。在这里保留新画面仍能点到链接，
+       用原生圆形裁剪连续展开，避开转场伪元素上自定义半径的跳变。 */
+    @supports (-moz-appearance: none) {
+      :root[data-rippling] { view-transition-name: root; }
+      [data-rippling]::view-transition-group(root) { mask-image: none; animation: none; }
+      [data-rippling]::view-transition-new(root) {
+        mix-blend-mode: normal;
+        animation: reveal var(--ripple-time) both;
+      }
+      @keyframes reveal {
+        0%, 69.231% { clip-path: circle(0px); animation-timing-function: cubic-bezier(.35,.06,.33,1); }
+        100% { clip-path: circle(var(--ripple-reach)); }
+      }
+    }
+    [data-rippling]::view-transition-group(record-day),
+    [data-rippling]::view-transition-group(record-night) {
+      animation: none;
+      --start: 0deg;
+      --end: var(--turn);
+      --front: 1;
+    }
+    [data-rippling][data-theme="light"]::view-transition-group(record-day),
+    [data-rippling][data-theme="dark"]::view-transition-group(record-night) {
+      --start: calc(-1 * var(--turn));
+      --end: 0deg;
+      --front: 0;
+    }
+    [data-rippling]::view-transition-image-pair(record-day),
+    [data-rippling]::view-transition-image-pair(record-night) {
+      animation: press var(--ripple-time) both;
+      filter: drop-shadow(0 .3rem .45rem #0b0c1433);
+    }
+    [data-rippling]::view-transition-image-pair(record-day) {
+      background: linear-gradient(90deg, #141521 30%, #f7f4ee 30% 50%, #141521 50%) center / 0 99% no-repeat;
+    }
+    [data-rippling]::view-transition-old(record-day),
+    [data-rippling]::view-transition-old(record-night) {
+      mix-blend-mode: normal;
+      /* 部分 WebKit 会把转场图层的背面镜像画出，转到侧面时明确交换正反面。 */
+      animation: flip var(--ripple-time) both, face var(--ripple-time) step-end both;
+    }
+    /* 全段 13 个八分拍。抬起 2，停 1.5，翻面 4，停 1.5，扩散 4。 */
+    @keyframes press {
+      0% { scale: .56; rotate: calc(var(--turn) / -10); opacity: 0; animation-timing-function: cubic-bezier(.2,.8,.24,1); }
+      15.385%, 26.923%,
+      57.692%, 69.231% { scale: 1; rotate: 0deg; opacity: 1; background-size: 0 99%; }
+      33% { scale: .92; rotate: calc(var(--turn) / 24); animation-timing-function: ease-in; }
+      42.308% { scale: 1.07; rotate: calc(var(--turn) / -22); background-size: 3.2% 99%; }
+      50% { scale: 1.13; rotate: calc(var(--turn) / -18); background-size: 0 99%; }
+      82%, 100% { scale: 1.2; rotate: 0deg; opacity: 0; background-size: 0 99%; }
+    }
+    @keyframes face {
+      0% { opacity: var(--front); }
+      42.308%, 100% { opacity: calc(1 - var(--front)); }
+    }
+    /* 先逆向压一下。两面在转速最高的 90° 处交接，过冲后只回落一次。 */
+    @keyframes flip {
+      0%, 26.923% { transform: perspective(calc(3 * var(--record-size))) rotateY(var(--start)); }
+      33% {
+        transform: perspective(calc(3 * var(--record-size))) rotateY(calc(var(--start) - var(--turn) / 15));
+        animation-timing-function: cubic-bezier(.46,0,.8,.65);
+      }
+      42.308% {
+        transform: perspective(calc(3 * var(--record-size))) rotateY(calc(var(--start) + var(--turn) / 2));
+        animation-timing-function: cubic-bezier(.32,.47,.53,1);
+      }
+      50% { transform: perspective(calc(3 * var(--record-size))) rotateY(calc(var(--end) + var(--turn) / 12)); }
+      57.692%, 100% { transform: perspective(calc(3 * var(--record-size))) rotateY(var(--end)); }
+    }
+    @keyframes ripple {
+      0%, 69.231% { --ripple-radius: 0px; animation-timing-function: cubic-bezier(.35,.06,.33,1); }
+      100% { --ripple-radius: var(--ripple-reach); }
+    }
+    @keyframes focus {
+      0%, 100% { filter: blur(0); }
+      15.385%, 69.231% { filter: blur(var(--defocus)); }
+    }
+    [data-rippling] :is([data-playing], [aria-current="true"]) [data-theme-pulse] {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: backbeat calc(var(--ripple-time) * 4 / 13) calc(var(--ripple-time) * 9 / 13) ease-out;
+    }
+    @keyframes backbeat {
+      30% { scale: 1 1.72; }
+      66% { scale: 1 .8; }
+    }
+  }
+</style>

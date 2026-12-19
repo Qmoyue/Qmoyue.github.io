@@ -83,7 +83,7 @@ const active = (href: string) => href === '/' ? path === href : path.startsWith(
     text-transform: uppercase;
     letter-spacing: .07em;
     isolation: isolate;
-    transition: color 90ms;
+    transition: color var(--color-fade, 90ms);
   }
   nav a::before, nav a::after {
     content: '';
@@ -114,6 +114,7 @@ const active = (href: string) => href === '/' ? path === href : path.startsWith(
   .tools { justify-self: end; }
   #site-menu { display: none; }
   .tools a, .tools button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  #theme-switch { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .tools svg {
     width: 1.25rem;
     fill: none;
@@ -123,9 +124,15 @@ const active = (href: string) => href === '/' ? path === href : path.startsWith(
     stroke-linejoin: round;
     transition: transform var(--snap);
   }
-  .tools :is(a, button):is(:hover, :focus-visible) svg {
+  .tools :is(a, button):focus-visible svg {
     color: var(--accent-text);
     transform: translateY(-2px) rotate(-8deg);
+  }
+  @media (hover: hover) {
+    .tools :is(a, button):hover svg { color: var(--accent-text); transform: translateY(-2px) rotate(-8deg); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #theme-switch:active svg { scale: .85; }
   }
   :global([data-theme='dark']) .sun, :global(html:not([data-theme='dark'])) .moon { display: none; }
   @media (max-width: 43rem) {

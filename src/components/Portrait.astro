@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets'
+import { Picture } from 'astro:assets'
 import avatar from '../assets/avatar.jpg'
 ---
 
@@ -33,14 +33,14 @@ import avatar from '../assets/avatar.jpg'
     <path fill="var(--paper)" d="m77 18 2 20 21-7-16 14 8 16-19-9-18 22 11-24-22-2 24-9Z"/>
     <path fill="var(--accent)" d="m69 41 6-13 1 13 14-5-10 9 5 10-13-6-9 10 5-13-12-1Z"/>
   </svg>
-  <Image
+  <Picture
     src={avatar} alt="" width={320} height={320}
     widths={[192, 240, 320, 360, 480, 640]}
     sizes="(min-width: 32.01rem) and (max-height: 32rem) min(27vw, 50svh),
       (max-width: 44rem) and (max-height: 40rem) min(44vw, 25svh),
       (max-width: 44rem) or (max-aspect-ratio: 4/5) clamp(10rem, min(48vw, 27.5svh), 19.5rem),
       clamp(13.4rem, min(26vw, 42svh), 22rem)"
-    format="avif" quality={62} priority
+    formats={['avif']} fallbackFormat="webp" quality={62} priority
   />
 </div>
 
@@ -59,6 +59,7 @@ import avatar from '../assets/avatar.jpg'
     width: 110%;
     pointer-events: none;
   }
+  .portrait picture { display: block; }
   .portrait img {
     display: block;
     width: 100%;

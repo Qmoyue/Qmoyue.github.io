@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro'
+import ThemeRipple from '../components/ThemeRipple.astro'
 import HomeChapters from '../components/HomeChapters.astro'
 import HomeIntro from '../components/HomeIntro.astro'
 import HomeVerse from '../components/HomeVerse.astro'
@@ -16,6 +17,7 @@ const chapters = [
 ---
 
 <SiteLayout>
+  <ThemeRipple />
   <div class="home">
     <HomeChapters chapters={chapters} />
     {chapters.map(({ id, Part }, i) =>
@@ -29,8 +31,6 @@ const chapters = [
 <style>
   :global(html[data-paged]) { scroll-snap-type: y mandatory; }
   .home {
-    /* 四分音符是一拍，切换和回弹用它的二分、四分时值。 */
-    --beat: 440ms;
     --half: calc(var(--beat) / 2);
     --step: calc(var(--beat) / 4);
     --attack: cubic-bezier(.15,.83,.18,1);

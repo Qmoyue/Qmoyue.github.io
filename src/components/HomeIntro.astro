@@ -17,7 +17,7 @@ import { profile } from '../site'
       <h1 id="intro-title">
         <span class="sr-only">{profile.name}</span>
         <Wordmark />
-        <span class="meter" aria-hidden="true">
+        <span class="meter" data-theme-pulse aria-hidden="true">
           {[7, 13, 9, 18, 12, 6].map((size, index) => <i style={`height:${size}%;--order:${index}`}></i>)}
         </span>
       </h1>

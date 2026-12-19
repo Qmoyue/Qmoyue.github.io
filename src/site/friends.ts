@@ -7,7 +7,7 @@ import duxing from '../assets/friends/duxing.jpg'
 import maxton from '../assets/friends/maxton.jpg'
 import amour from '../assets/friends/amour.jpg'
 
-export interface Friend<Avatar = { src: string; srcset: string }> {
+export interface Friend<Avatar = { src: string; avif: string }> {
   name: string
   url: string
   avatar?: Avatar

@@ -35,10 +35,14 @@ const { title } = Astro.props
       scheme.addEventListener('change', setTheme)
       document.addEventListener('DOMContentLoaded', () => {
         setTheme()
-        document.getElementById('theme-switch').addEventListener('click', () => {
-          preference = page.dataset.theme === 'dark' ? 'light' : 'dark'
-          setTheme()
+        const button = document.getElementById('theme-switch')
+        const ripple = document.querySelector('theme-ripple')
+        button.addEventListener('click', () => {
+          // 快速连按时，上一次切换可能还在等待截图。从最近的选择往回切。
+          preference = (preference || page.dataset.theme) === 'dark' ? 'light' : 'dark'
           try { localStorage.setItem('anon-theme', preference) } catch {}
+          if (ripple?.play) ripple.play(setTheme)
+          else setTheme()
         })
       })
     </script>

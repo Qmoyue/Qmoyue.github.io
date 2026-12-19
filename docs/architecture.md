@@ -14,7 +14,7 @@
 
 ## 首页的节拍由谁控制
 
-[首页](../src/pages/index.astro)决定段落顺序和拍长。[HomeTrack](../src/components/HomeTrack.astro)管留白与对齐，[TrackSeam](../src/components/TrackSeam.astro)管段落之间的切换。各屏只读当前段的 `data-playing` 与方向，互相不调用。
+[首页](../src/pages/index.astro)决定段落顺序，和昼夜切换共用 [site.css](../src/styles/site.css) 的 `--beat`。[HomeTrack](../src/components/HomeTrack.astro)管留白与对齐，[TrackSeam](../src/components/TrackSeam.astro)管段落之间的切换。各屏只读当前段的 `data-playing` 与方向，互相不调用。
 
 | 段落 | 画面 | 谁记着当前选择 |
 | --- | --- | --- |
@@ -39,13 +39,17 @@
 
 ## 友链如何转动
 
-[Friend 页面](../src/pages/friends.astro)在构建时生成多种宽度的 AVIF 头像。浏览器根据唱片中心的尺寸与屏幕像素密度，为当前朋友选一张图。切换时使用独立的图片节点。新图还在路上，唱片中央先露出当前名字的首字。[FriendRecord](../src/components/FriendRecord.vue)用播放位置算出当前朋友，[唱机](../src/components/Turntable.vue)只接收当前头像、名字和角度。[FriendTracks](../src/components/FriendTracks.vue)只排出离唱针最近的五个位置。矮横屏显示中间三行，给唱片和签名留出位置。关闭脚本后列出所有原始链接。
+[Friend 页面](../src/pages/friends.astro)在构建时生成多种宽度的 AVIF 头像。浏览器根据唱片中心的尺寸与屏幕像素密度，为当前朋友选一张图。首页与友链都为不支持 AVIF 的浏览器提供 WebP。切换时使用独立的图片节点。新图还在路上，唱片中央先露出当前名字的首字。[FriendRecord](../src/components/FriendRecord.vue)用播放位置算出当前朋友，[唱机](../src/components/Turntable.vue)只接收当前头像、名字和角度。[FriendTracks](../src/components/FriendTracks.vue)只排出离唱针最近的五个位置。矮横屏显示中间三行，给唱片和签名留出位置。关闭脚本后列出所有原始链接。
 
 [wheelInput.ts](../src/lib/wheelInput.ts)只判断滚轮和拖动手势。分类在两端停下，友链首尾相接。短拖先取消链接点按，再判断距离够不够换项，手指松开不会顺带打开网站。
 
 ## 共用的外壳
 
 [SiteLayout](../src/layouts/SiteLayout.astro)在首帧决定昼夜主题。[site.css](../src/styles/site.css)定义颜色、字库、固定页眉高度和减少动效规则。[导航](../src/components/Header.astro)负责访问页面，[签名](../src/components/Autograph.astro)只负责重播[笔迹](../src/assets/moyue.svg)。
+
+首页、友链和归档引入 [ThemeRipple](../src/components/ThemeRipple.astro)。手动换色时，View Transition 分开捕获旧画面和唱片的日夜两面。截图前裁掉唱片容器在页面上的绘制，避免两面重叠时闪出月亮。唱片翻过来后，新颜色从中心铺开，当前段落或选中友链的 `data-theme-pulse` 随后回弹一次。
+
+Chromium 和 WebKit 只遮罩旧画面，确保手指可以直接点到新页面。Firefox 对新画面做圆形裁剪，避免旧画面出现矩形缺口。归档传入 `quiet`，减小唱片和虚化幅度，缩短转场。正文不引入组件。浏览器不支持转场或读者选择减少动效时，直接应用配色。
 
 三个入口共用 Vue 运行时与输入处理脚本。渲染入口和运行时打在一起，浏览器拿到入口就能执行。签名、文章目录和阅读工具使用带版本指纹的脚本，跨页复用浏览器缓存。正文页不加载 Vue。只有主导航开启了预取，浏览文章列表时不下载每篇正文。
 

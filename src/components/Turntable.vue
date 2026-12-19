@@ -27,8 +27,10 @@ defineProps<{ name: string; avatar?: Friend['avatar']; angle: number }>()
     <div class="label">
       <span>{{ name[0] }}</span>
       <!-- 换人时只换图片节点，避免浏览器在新图到达前继续绘制上一张。 -->
-      <img v-if="avatar" :key="avatar.src" width="208" height="208" alt=""
-        sizes="(width < 44rem) 20vw, min(16vw, 12rem)" :srcset="avatar.srcset" :src="avatar.src" />
+      <picture v-if="avatar" :key="avatar.src">
+        <source type="image/avif" sizes="(width < 44rem) 20vw, min(16vw, 12rem)" :srcset="avatar.avif" />
+        <img width="208" height="208" alt="" :src="avatar.src" />
+      </picture>
     </div>
     <svg class="deck" viewBox="0 0 500 500">
       <g fill="none" stroke="#fff">
@@ -134,7 +136,8 @@ defineProps<{ name: string; avatar?: Friend['avatar']; angle: number }>()
   text-transform: uppercase;
 }
 .label > * { grid-area: 1 / 1; }
-.label img {
+.label picture, .label img {
+  display: block;
   width: 100%;
   height: 100%;
   min-height: 0;

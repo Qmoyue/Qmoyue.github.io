@@ -2,10 +2,14 @@
 
 :root {
   color-scheme: light;
-  --paper: #f8f9fc;
+  --day-paper: #f8f9fc;
+  --night-paper: #121216;
+  --paper: var(--day-paper);
   --ink: #101526;
   --muted: #525e73;
-  --accent: #174aea;
+  --day-accent: #174aea;
+  --night-accent: #ff2548;
+  --accent: var(--day-accent);
   --accent-text: #123fcf;
   --on-accent: #fff;
   --rule: color-mix(in srgb, var(--ink) 17%, transparent);
@@ -17,15 +21,17 @@
   --reading-bar: 3.5rem;
   scroll-padding-top: var(--header);
   scrollbar-gutter: stable;
+  /* 首页翻章和手动换色共用同一拍。 */
+  --beat: 440ms;
   --snap: 165ms cubic-bezier(.18,.83,.23,1);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #121216;
+  --paper: var(--night-paper);
   --ink: #f7f4ee;
   --muted: #b4b2bc;
-  --accent: #ff2548;
+  --accent: var(--night-accent);
   --accent-text: #ff637a;
   --on-accent: #100d11;
 }

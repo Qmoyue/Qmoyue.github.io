@@ -53,7 +53,7 @@ a {
   padding: 1rem .92rem;
   scroll-margin-block: 5rem .75rem;
   text-decoration: none;
-  transition: color 100ms;
+  transition: color var(--color-fade, 100ms);
 }
 .number {
   text-align: center;

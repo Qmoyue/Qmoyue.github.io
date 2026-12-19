@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { loop } from '../lib/track'
 import { wheelInput } from '../lib/wheelInput'
 
 const { items, selected, ready, searching } = defineProps<{
@@ -97,6 +98,16 @@ function choose(name: string) {
   else reveal()
 }
 
+// 横排在首尾循环，焦点和选中项一起走，横向滚动交给 reveal。
+function moveAcross(event: KeyboardEvent, index: number) {
+  if (!across.value || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault()
+  const next = loop(index + (event.key === 'ArrowRight' ? 1 : -1), items.length)
+  strip.value?.querySelectorAll('input')[next]?.focus({ preventScroll: true })
+  choose(items[next].name)
+}
+
 // 快速划动后的第一次点按可能只有 pointerup，没有 click。
 // 拖动由外层捕获，原生滚动会触发 pointercancel，二者都不会在标签上结束。
 let tapped = false
@@ -133,7 +144,7 @@ function finishTouch(event: TouchEvent) {
       <label v-for="({ name, count }, i) of items" :key="name" :style="position(i)" @pointerup="tap($event, name)"
         :class="{ chosen: selected === name, outside: !across && (i < start || i >= start + size) }">
         <input type="radio" name="category" :value="name" :checked="selected === name" :aria-description="`${count} 篇`"
-          :aria-label="name || '全部文章'" :disabled="!ready" @click="choose(name)" />
+          :aria-label="name || '全部文章'" :disabled="!ready" @click="choose(name)" @keydown="moveAcross($event, i)" />
         <span class="cut" aria-hidden="true">
           <span class="numeral">
             <b v-if="i" :data-number="String(i).padStart(2, '0')">{{ String(i).padStart(2, '0') }}</b>
@@ -386,7 +397,8 @@ input:focus-visible + .cut { outline: 2px dashed var(--accent-text); outline-off
   }
   .scrollable label { touch-action: auto; }
   label:last-child { overflow: clip; }
-  input { top: auto; height: 2.75rem; }
+  /* 横竖屏切换后，WebKit 会把滚动容器的小数高度向下取整。 */
+  input { top: auto; bottom: 1px; height: 2.75rem; }
   .cut { flex-direction: column; min-width: 0; max-width: 100%; }
   .numeral {
     height: var(--art);

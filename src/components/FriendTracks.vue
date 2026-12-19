@@ -60,7 +60,7 @@ function move(event: KeyboardEvent) {
             {{ hostname.replace(/^www\./, '') }}
           </small>
         </span>
-        <svg class="level" aria-hidden="true" viewBox="0 0 29 22">
+        <svg class="level" data-theme-pulse aria-hidden="true" viewBox="0 0 29 22">
           <rect v-for="(h, i) in [7, 15, 22, 10, 17]" :key="i" :x="i * 6" :y="(22 - h) / 2"
             width="3.5" :height="h" :style="{ animationDelay: (i * 27) + 'ms' }" />
         </svg>
@@ -91,7 +91,7 @@ ol li {
   color: var(--ink);
   transform-origin: left center;
   transform: translate(var(--inset),calc(-50% + var(--slot) * var(--step))) rotate(var(--tilt));
-  transition: transform 260ms cubic-bezier(.17,.79,.23,1), color 120ms;
+  transition: transform 260ms cubic-bezier(.17,.79,.23,1), color var(--color-fade, 120ms);
   font: 700 3.24cqi/1.08 var(--display), sans-serif;
 }
 ol :is(a,button) {

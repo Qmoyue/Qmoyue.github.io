@@ -21,7 +21,7 @@ const { gestures, suppressDragClick } = wheelInput(turn, () => false)
 </script>
 
 <template>
-  <section class="sleeve">
+  <section class="sleeve" data-settle-before-theme>
     <header>
       <h1 class="section-title" aria-label="Friend">
         <span aria-hidden="true">Frien</span><svg viewBox="0 0 82 100" aria-hidden="true" fill="currentColor">

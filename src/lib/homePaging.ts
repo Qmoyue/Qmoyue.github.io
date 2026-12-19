@@ -108,9 +108,12 @@ export function bindPaging(links: HTMLAnchorElement[], control: HTMLButtonElemen
   }
 
   function keys(event: KeyboardEvent) {
-    if (!enabled || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     const target = event.target as HTMLElement
     if (target.isContentEditable || target.closest('input, select, textarea')) return
+    // 首次按键可能早于 ResizeObserver。只在这次输入需要翻页时提前测量。
+    if (enabled === undefined && ['Home', 'End', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown'].includes(event.key)) measure()
+    if (!enabled) return
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
       go(event.key === 'Home' ? 0 : sections.length - 1, true)

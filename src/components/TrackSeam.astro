@@ -14,7 +14,7 @@ const envelope = Array.from({ length: 80 }, (_, i) => {
   <div class:list={['marker',id]} aria-hidden="true">
     <b>{number}</b><span>{id}</span>
     <svg viewBox="0 -26 400 52" preserveAspectRatio="none">
-      <path d={envelope} fill="none" stroke="currentColor" stroke-width="3" />
+      <path data-theme-pulse d={envelope} fill="none" stroke="currentColor" stroke-width="3" />
     </svg>
   </div>
 }

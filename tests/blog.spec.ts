@@ -192,7 +192,7 @@ test('手机读到中段可再开目录，复制小节和折行都不打断当�
   await page.close()
 })
 
-test('手机分类放得下时短划切换，放不下时横滑浏览、点按选中', async ({ origin, browser }) => {
+test('手机分类放得下时短划切换，放不下时横滑浏览、点按选中', async ({ origin, browser, browserName }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
   })
@@ -202,10 +202,25 @@ test('手机分类放得下时短划切换，放不下时横滑浏览、点按�
   const first = categories.first()
   const last = categories.last()
   await expect(first).toBeEnabled()
-  const touch = await page.context().newCDPSession(page)
+  const touch = browserName === 'chromium' ? await page.context().newCDPSession(page) : null
   async function swipe(distance: number) {
     const box = (await group.boundingBox())!
     const point = (dx: number) => [{ x: box.x + box.width - 30 - dx, y: box.y + box.height - 24 }]
+    // Playwright 的移动 WebKit 只能模拟点按。短拖走指针事件，溢出时让浏览器横滚同一条分类栏。
+    if (!touch) {
+      const strip = group.locator('.strip')
+      if (await strip.evaluate(rail => rail.scrollWidth > rail.clientWidth + 1)) {
+        await expect(strip).toHaveCSS('overflow-x', 'auto')
+        await strip.evaluate((rail, left) => rail.scrollBy({ left }), distance)
+      } else {
+        const [{ x, y }] = point(0)
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.mouse.move(x - distance, y, { steps: 6 })
+        await page.mouse.up()
+      }
+      return
+    }
     await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(0) })
     for (let i = 1; i <= 6; ++i) {
       await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(distance * i / 6) })

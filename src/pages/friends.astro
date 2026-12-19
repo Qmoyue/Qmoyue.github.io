@@ -1,19 +1,22 @@
 ---
 import { getImage } from 'astro:assets'
 import SiteLayout from '../layouts/SiteLayout.astro'
+import ThemeRipple from '../components/ThemeRipple.astro'
 import FriendRecord from '../components/FriendRecord.vue'
 import { friends } from '../site/friends'
 
 // 浏览器按唱片中心的实际尺寸和屏幕像素密度选择一张，原图只用于构建。
 const links = await Promise.all(friends.map(async ({ avatar, ...friend }) => {
   if (!avatar) return friend
-  const { src, srcSet } = await getImage({
-    src: avatar, width: 416, widths: [160, 224, 304, 416], format: 'avif', quality: 62,
-  })
-  return { ...friend, avatar: { src, srcset: srcSet.attribute } }
+  const [avif, fallback] = await Promise.all([
+    getImage({ src: avatar, width: 416, widths: [160, 224, 304, 416], format: 'avif', quality: 62 }),
+    getImage({ src: avatar, width: 416, format: 'webp', quality: 78 }),
+  ])
+  return { ...friend, avatar: { src: fallback.src, avif: avif.srcSet.attribute } }
 }))
 ---
 
 <SiteLayout title="Friend">
+  <ThemeRipple />
   <FriendRecord client:load friends={links} />
 </SiteLayout>
